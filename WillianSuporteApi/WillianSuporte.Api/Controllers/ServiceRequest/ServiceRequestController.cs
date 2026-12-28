@@ -14,7 +14,7 @@ namespace WillianSuporte.Api.Controllers.ServiceRequest
     public class ServiceRequestController : MainController
     {
         private readonly IServiceRequestService _serviceRequestService;
-        public ServiceRequestController(IServiceRequestService serviceRequestService, IEmailService emailService)
+        public ServiceRequestController(IServiceRequestService serviceRequestService)
         {
             _serviceRequestService = serviceRequestService;
         }

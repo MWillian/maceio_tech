@@ -209,19 +209,7 @@ namespace WillianSuporte.Application.Services
 
         public async Task<ResponseGetServiceRequest> GetServiceRequestById(Guid serviceRequestId, Guid userId, bool isTechnician)
         {
-            var serviceRequest = await _serviceRequestRepository.GetById(serviceRequestId) ?? throw new NotFoundException("Solicitação de serviço não encontrada.");
-
-            bool isOwner = serviceRequest.UserId == userId;
-            bool isAssignedTechnician = serviceRequest.TechnicianId == userId;
-            bool isOpenForTechnician = isTechnician
-                && serviceRequest.Status is (ServiceRequestStatus.Created
-                    or ServiceRequestStatus.Accepted
-                    or ServiceRequestStatus.InProgress);
-
-            if (!isOwner && !isAssignedTechnician && !isOpenForTechnician)
-            {
-                throw new NotFoundException("Solicitação de serviço não encontrada.");
-            }
+            var serviceRequest = await ValidateServiceRequestOwner(serviceRequestId, userId, isTechnician);
             return ServiceRequestMapper.ToResponseGetServiceRequest(serviceRequest);
         }
 
@@ -230,17 +218,7 @@ namespace WillianSuporte.Application.Services
             Guid userId,
             bool isTechnician)
         {
-            var serviceRequest = await _serviceRequestRepository.GetById(serviceRequestId) ?? throw new NotFoundException("Solicitação de serviço não encontrada.");
-            bool isOwner = serviceRequest.UserId == userId;
-            bool isAssignedTechnician = serviceRequest.TechnicianId == userId;
-            bool isOpenForTechnician = isTechnician
-                && serviceRequest.Status is (ServiceRequestStatus.Created
-                    or ServiceRequestStatus.Accepted
-                    or ServiceRequestStatus.InProgress);
-            if (!isOwner && !isAssignedTechnician && !isOpenForTechnician)
-            {
-                throw new NotFoundException("Solicitação de serviço não encontrada.");
-            }
+            await ValidateServiceRequestOwner(serviceRequestId, userId, isTechnician);
             var history = await _serviceRequestRepository.GetHistoryByServiceRequestId(serviceRequestId);
 
             return ServiceRequestMapper.ToResponseServiceRequestHistoryList(history);
