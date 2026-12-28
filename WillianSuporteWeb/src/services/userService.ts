@@ -1,3 +1,4 @@
+import type { PagedResult } from '../types/api';
 import { apiRequest } from './apiClient';
 
 export interface AddressDto {
@@ -101,10 +102,55 @@ export function profileFromUpdateResponse(id: string, response: UpdateUserRespon
   };
 }
 
+export interface UserListFilters {
+  name?: string;
+  email?: string;
+  isActive?: boolean;
+  page?: number;
+  pageSize?: number;
+  sortBy?: string;
+  sortDirection?: 'asc' | 'desc';
+}
+
 export const userService = {
   async getMe(): Promise<UserProfile> {
     const raw = await apiRequest<ApiUserResponse>('/api/user/me', { method: 'GET' });
     return normalizeUserProfile(raw);
+  },
+
+  async getUsers(filters: UserListFilters = {}): Promise<PagedResult<UserProfile>> {
+    const params = new URLSearchParams();
+    if (filters.name?.trim()) params.set('name', filters.name.trim());
+    if (filters.email?.trim()) params.set('email', filters.email.trim());
+    if (filters.isActive !== undefined) params.set('isActive', String(filters.isActive));
+    if (filters.page !== undefined) params.set('page', String(filters.page));
+    if (filters.pageSize !== undefined) params.set('pageSize', String(filters.pageSize));
+    if (filters.sortBy) params.set('sortBy', filters.sortBy);
+    if (filters.sortDirection) params.set('sortDirection', filters.sortDirection);
+
+    const query = params.toString();
+    const rawPage = await apiRequest<PagedResult<ApiUserResponse>>(
+      `/api/user${query ? `?${query}` : ''}`,
+      { method: 'GET' },
+    );
+
+    return {
+      ...rawPage,
+      items: rawPage.items.map(normalizeUserProfile),
+    };
+  },
+
+  async getUserById(id: string): Promise<UserProfile> {
+    const raw = await apiRequest<ApiUserResponse>(`/api/user/${id}`, { method: 'GET' });
+    return normalizeUserProfile(raw);
+  },
+
+  activateUser(id: string) {
+    return apiRequest<void>(`/api/user/activate/${id}`, { method: 'PATCH' });
+  },
+
+  deactivateUser(id: string) {
+    return apiRequest<void>(`/api/user/deactivate/${id}`, { method: 'PATCH' });
   },
 
   updateMe(payload: UpdateUserRequest) {
