@@ -3,6 +3,7 @@ import { AppShell } from '../components/AppShell';
 import { ConfirmEmailPage } from '../pages/auth/ConfirmEmailPage';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
+import { ResendConfirmationPage } from '../pages/auth/ResendConfirmationPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { AccessLevels, UserRoles } from '../types/enums';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -18,15 +19,7 @@ export function AppRoutes() {
           <Route path="/cadastro" element={<RegisterPage />} />
         </Route>
         <Route path="/confirmar-email" element={<ConfirmEmailPage />} />
-        <Route
-          path="/reenviar-confirmacao"
-          element={
-            <PlaceholderPage
-              title="Reenviar Confirmação"
-              description="Solicitar novo link de confirmação."
-            />
-          }
-        />
+        <Route path="/reenviar-confirmacao" element={<ResendConfirmationPage />} />
         <Route
           path="/esqueci-senha"
           element={
