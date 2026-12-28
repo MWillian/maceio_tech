@@ -29,6 +29,7 @@ describe('userService', () => {
       email: 'carlos@example.com',
       phoneNumber: '11999998888',
       cpf: '12345678909',
+      isActive: true,
       address: {
         logradouro: 'Rua A',
         numero: '10',

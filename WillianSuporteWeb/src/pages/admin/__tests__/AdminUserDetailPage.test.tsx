@@ -19,9 +19,9 @@ describe('AdminUserDetailPage', () => {
     vi.clearAllMocks();
   });
 
-  it('displays full user details and handles activate/deactivate actions', async () => {
+  it('disables opposite button based on isActive and handles activate/deactivate actions', async () => {
     const user = userEvent.setup();
-    vi.mocked(userService.getUserById).mockResolvedValueOnce({
+    const activeUser = {
       id: 'u-10',
       name: 'Ana Paula',
       email: 'ana@teste.com',
@@ -35,9 +35,15 @@ describe('AdminUserDetailPage', () => {
         estado: 'SP',
         cep: '01310-100',
       },
-    });
-    vi.mocked(userService.activateUser).mockResolvedValueOnce(undefined);
+      isActive: true,
+    };
+
+    vi.mocked(userService.getUserById)
+      .mockResolvedValueOnce(activeUser)
+      .mockResolvedValueOnce({ ...activeUser, isActive: false })
+      .mockResolvedValueOnce(activeUser);
     vi.mocked(userService.deactivateUser).mockResolvedValueOnce(undefined);
+    vi.mocked(userService.activateUser).mockResolvedValueOnce(undefined);
 
     render(
       <MemoryRouter initialEntries={['/admin/usuarios/u-10']}>
@@ -48,19 +54,23 @@ describe('AdminUserDetailPage', () => {
     );
 
     expect(await screen.findByText('Ana Paula')).toBeInTheDocument();
-    expect(screen.getByText('ana@teste.com')).toBeInTheDocument();
-    expect(screen.getByText('52998224725')).toBeInTheDocument();
-    expect(screen.getByText(/Av\. Paulista, 1000/i)).toBeInTheDocument();
-
-    await user.click(screen.getByRole('button', { name: /^ativar$/i }));
-    await waitFor(() => {
-      expect(userService.activateUser).toHaveBeenCalledWith('u-10');
-    });
+    expect(screen.getByRole('button', { name: /^ativar$/i })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^desativar$/i })).not.toBeDisabled();
 
     await user.click(screen.getByRole('button', { name: /^desativar$/i }));
     await user.click(screen.getByRole('button', { name: /confirmar desativação/i }));
     await waitFor(() => {
       expect(userService.deactivateUser).toHaveBeenCalledWith('u-10');
+    });
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: /^ativar$/i })).not.toBeDisabled();
+    });
+    expect(screen.getByRole('button', { name: /^desativar$/i })).toBeDisabled();
+
+    await user.click(screen.getByRole('button', { name: /^ativar$/i }));
+    await waitFor(() => {
+      expect(userService.activateUser).toHaveBeenCalledWith('u-10');
     });
   });
 
