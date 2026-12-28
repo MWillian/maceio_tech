@@ -18,9 +18,9 @@
 - [x] Confirmar que endpoints administrativos bloqueiam usuários comuns no backend (e não apenas no frontend).
 
 ## 4. Validação de Entrada e Prevenção de Injeções
-- [ ] Validar tipo, formato, tamanho máximo e campos obrigatórios de `params`, `query` e `body` em todas as rotas (usando schema validator já adotado no projeto).
-- [ ] Auditar queries ao banco de dados para garantir uso exclusivo de queries parametrizadas/ORM (zero concatenação direta de strings SQL/NoSQL).
-- [ ] Revisar uploads de arquivos, URLs externas (risco de SSRF) e comandos de sistema, se existirem na API.
+- [x] Validar tipo, formato, tamanho máximo e campos obrigatórios de `params`, `query` e `body` em todas as rotas (usando schema validator já adotado no projeto).
+- [x] Auditar queries ao banco de dados para garantir uso exclusivo de queries parametrizadas/ORM (zero concatenação direta de strings SQL/NoSQL).
+- [x] Revisar uploads de arquivos, URLs externas (risco de SSRF) e comandos de sistema, se existirem na API.
 
 ## 5. Headers, CORS e Tratamento de Erros
 - [ ] Revisar configuração de CORS (evitar `origin: '*'` em produção quando houver credenciais).

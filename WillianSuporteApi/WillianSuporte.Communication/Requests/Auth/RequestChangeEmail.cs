@@ -10,6 +10,7 @@ namespace WillianSuporte.Communication.Requests.Auth
         public string NewEmail { get; set; } = string.Empty;
 
         [Required]
+        [MaxLength(40)]
         public string CurrentPassword { get; set; } = string.Empty;
     }
 }
