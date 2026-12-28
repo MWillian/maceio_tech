@@ -1,10 +1,14 @@
 import {
   ArrowRight,
+  CheckCircle2,
   ClipboardList,
+  Clock,
   Inbox,
   Loader2,
   Plus,
   User as UserIcon,
+  UserCheck,
+  UserX,
   Users,
   Wrench,
 } from 'lucide-react';
@@ -14,13 +18,21 @@ import { ApiErrorAlert } from '../components/ApiErrorAlert';
 import { ServiceRequestStatusBadge } from '../components/ServiceRequestStatusBadge';
 import { useAuth } from '../contexts/AuthContext';
 import { extractErrorMessages } from '../services/authService';
+import { maintenanceService } from '../services/maintenanceService';
 import {
   serviceRequestService,
   type ServiceRequestItemDto,
 } from '../services/serviceRequestService';
 import { userService } from '../services/userService';
-import { AccessLevels, UserRoles } from '../types/enums';
+import { AccessLevels, ServiceRequestStatus, UserRoles } from '../types/enums';
 import { EQUIPMENT_LABELS, formatDateTime } from '../utils/serviceRequestLabels';
+
+interface MetricCard {
+  label: string;
+  value: number | null;
+  to: string;
+  icon: typeof ClipboardList;
+}
 
 export function DashboardPage() {
   const { user } = useAuth();
@@ -30,7 +42,12 @@ export function DashboardPage() {
 
   const [recentRequests, setRecentRequests] = useState<ServiceRequestItemDto[]>([]);
   const [queueCount, setQueueCount] = useState<number | null>(null);
-  const [usersCount, setUsersCount] = useState<number | null>(null);
+  const [totalRequestsCount, setTotalRequestsCount] = useState<number | null>(null);
+  const [inProgressCount, setInProgressCount] = useState<number | null>(null);
+  const [finishedCount, setFinishedCount] = useState<number | null>(null);
+  const [activeServicesCount, setActiveServicesCount] = useState<number | null>(null);
+  const [activeUsersCount, setActiveUsersCount] = useState<number | null>(null);
+  const [inactiveUsersCount, setInactiveUsersCount] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errors, setErrors] = useState<string[]>([]);
 
@@ -43,33 +60,73 @@ export function DashboardPage() {
 
       try {
         if (isTechnician) {
-          const [queuePage, requestsPage] = await Promise.all([
-            serviceRequestService.getUnassignedQueue({ page: 1, pageSize: 1 }),
+          const [queuePage, recentPage, inProgressPage, finishedPage, servicesPage] =
+            await Promise.all([
+              serviceRequestService.getUnassignedQueue({ page: 1, pageSize: 1 }),
+              serviceRequestService.getServiceRequests({
+                page: 1,
+                pageSize: 5,
+                sortBy: 'createdAt',
+                sortDirection: 'desc',
+              }),
+              serviceRequestService.getServiceRequests({
+                status: ServiceRequestStatus.InProgress,
+                page: 1,
+                pageSize: 1,
+              }),
+              serviceRequestService.getServiceRequests({
+                status: ServiceRequestStatus.Finished,
+                page: 1,
+                pageSize: 1,
+              }),
+              maintenanceService.getAll({ isActive: true, page: 1, pageSize: 1 }),
+            ]);
+
+          if (!active) return;
+          setQueueCount(queuePage.totalCount);
+          setRecentRequests(recentPage.items);
+          setInProgressCount(inProgressPage.totalCount);
+          setFinishedCount(finishedPage.totalCount);
+          setActiveServicesCount(servicesPage.totalCount);
+        } else if (isClient) {
+          const [recentPage, inProgressPage, finishedPage, servicesPage] = await Promise.all([
             serviceRequestService.getServiceRequests({
               page: 1,
               pageSize: 5,
               sortBy: 'createdAt',
               sortDirection: 'desc',
             }),
+            serviceRequestService.getServiceRequests({
+              status: ServiceRequestStatus.InProgress,
+              page: 1,
+              pageSize: 1,
+            }),
+            serviceRequestService.getServiceRequests({
+              status: ServiceRequestStatus.Finished,
+              page: 1,
+              pageSize: 1,
+            }),
+            maintenanceService.getAll({ isActive: true, page: 1, pageSize: 1 }),
           ]);
+
           if (!active) return;
-          setQueueCount(queuePage.totalCount);
-          setRecentRequests(requestsPage.items);
-        } else if (isClient) {
-          const requestsPage = await serviceRequestService.getServiceRequests({
-            page: 1,
-            pageSize: 5,
-            sortBy: 'createdAt',
-            sortDirection: 'desc',
-          });
-          if (!active) return;
-          setRecentRequests(requestsPage.items);
+          setRecentRequests(recentPage.items);
+          setTotalRequestsCount(recentPage.totalCount);
+          setInProgressCount(inProgressPage.totalCount);
+          setFinishedCount(finishedPage.totalCount);
+          setActiveServicesCount(servicesPage.totalCount);
         }
 
         if (isAdmin) {
-          const usersPage = await userService.getUsers({ page: 1, pageSize: 1 });
+          const [activeUsersPage, inactiveUsersPage, servicesPage] = await Promise.all([
+            userService.getUsers({ isActive: true, page: 1, pageSize: 1 }),
+            userService.getUsers({ isActive: false, page: 1, pageSize: 1 }),
+            maintenanceService.getAll({ isActive: true, page: 1, pageSize: 1 }),
+          ]);
           if (!active) return;
-          setUsersCount(usersPage.totalCount);
+          setActiveUsersCount(activeUsersPage.totalCount);
+          setInactiveUsersCount(inactiveUsersPage.totalCount);
+          setActiveServicesCount(servicesPage.totalCount);
         }
       } catch (error) {
         if (!active) return;
@@ -85,6 +142,91 @@ export function DashboardPage() {
     };
   }, [isClient, isTechnician, isAdmin]);
 
+  const metricCards: MetricCard[] = [];
+
+  if (isClient) {
+    metricCards.push(
+      {
+        label: 'Total de Solicitações',
+        value: totalRequestsCount,
+        to: '/solicitacoes',
+        icon: ClipboardList,
+      },
+      {
+        label: 'Em Andamento',
+        value: inProgressCount,
+        to: '/solicitacoes',
+        icon: Clock,
+      },
+      {
+        label: 'Finalizadas',
+        value: finishedCount,
+        to: '/solicitacoes',
+        icon: CheckCircle2,
+      },
+      {
+        label: 'Serviços Disponíveis',
+        value: activeServicesCount,
+        to: '/servicos',
+        icon: Wrench,
+      },
+    );
+  }
+
+  if (isTechnician) {
+    metricCards.push(
+      {
+        label: 'OS na Fila',
+        value: queueCount,
+        to: '/tecnico/fila',
+        icon: Inbox,
+      },
+      {
+        label: 'Em Andamento',
+        value: inProgressCount,
+        to: '/tecnico/atendimentos',
+        icon: Clock,
+      },
+      {
+        label: 'Finalizadas',
+        value: finishedCount,
+        to: '/tecnico/atendimentos',
+        icon: CheckCircle2,
+      },
+      {
+        label: 'Serviços Ativos',
+        value: activeServicesCount,
+        to: '/servicos',
+        icon: Wrench,
+      },
+    );
+  }
+
+  if (isAdmin) {
+    metricCards.push(
+      {
+        label: 'Usuários Ativos',
+        value: activeUsersCount,
+        to: '/admin/usuarios',
+        icon: UserCheck,
+      },
+      {
+        label: 'Usuários Inativos',
+        value: inactiveUsersCount,
+        to: '/admin/usuarios',
+        icon: UserX,
+      },
+    );
+    if (!isClient && !isTechnician) {
+      metricCards.push({
+        label: 'Serviços Ativos',
+        value: activeServicesCount,
+        to: '/servicos',
+        icon: Wrench,
+      });
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div>
@@ -92,11 +234,39 @@ export function DashboardPage() {
           Olá, {user?.name ?? 'Usuário'}
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Painel inicial com atalhos e resumo operacional conforme seu perfil de acesso.
+          Painel inicial com indicadores e atalhos conforme seu perfil de acesso.
         </p>
       </div>
 
       <ApiErrorAlert messages={errors} />
+
+      {metricCards.length > 0 && (
+        <section
+          aria-label="Indicadores principais"
+          className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {metricCards.map((card) => {
+            const Icon = card.icon;
+            return (
+              <Link
+                key={card.label}
+                to={card.to}
+                className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-blue-300"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium text-slate-500 uppercase">{card.label}</span>
+                  <span className="rounded-lg bg-slate-100 p-1.5 text-slate-600">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-3 text-2xl font-semibold text-slate-900">
+                  {card.value !== null ? card.value : '—'}
+                </p>
+              </Link>
+            );
+          })}
+        </section>
+      )}
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {isClient && (
@@ -184,11 +354,7 @@ export function DashboardPage() {
               <span className="rounded-lg bg-slate-100 p-2 text-slate-700">
                 <Users className="h-5 w-5" />
               </span>
-              {usersCount !== null && (
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-700">
-                  {usersCount} usuários
-                </span>
-              )}
+              <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:text-blue-600" />
             </div>
             <h2 className="mt-4 font-semibold text-slate-900">Gerenciar Usuários</h2>
             <p className="mt-1 text-sm text-slate-600">
