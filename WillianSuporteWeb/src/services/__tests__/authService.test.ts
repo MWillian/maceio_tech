@@ -50,6 +50,25 @@ describe('authService', () => {
       expect.objectContaining({ method: 'POST' }),
     );
 
+    await authService.updatePasswordMe({
+      currentPassword: 'Password123!',
+      newPassword: 'NewPassword123!',
+      confirmNewPassword: 'NewPassword123!',
+    });
+    expect(spy).toHaveBeenCalledWith(
+      '/api/auth/update-password/me',
+      expect.objectContaining({ method: 'PUT' }),
+    );
+
+    await authService.updateEmailMe({
+      newEmail: 'novo@example.com',
+      currentPassword: 'Password123!',
+    });
+    expect(spy).toHaveBeenCalledWith(
+      '/api/auth/update-email/me',
+      expect.objectContaining({ method: 'PUT' }),
+    );
+
     spy.mockRestore();
   });
 

@@ -24,6 +24,17 @@ export interface MessageResponse {
   message: string;
 }
 
+export interface UpdatePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+  confirmNewPassword: string;
+}
+
+export interface UpdateEmailRequest {
+  newEmail: string;
+  currentPassword: string;
+}
+
 export function extractErrorMessages(error: unknown): string[] {
   if (error instanceof ApiError) {
     return error.messages;
@@ -88,6 +99,20 @@ export const authService = {
       method: 'POST',
       body: JSON.stringify({ token }),
       skipAuthRefresh: true,
+    });
+  },
+
+  updatePasswordMe(payload: UpdatePasswordRequest) {
+    return apiRequest<MessageResponse>('/api/auth/update-password/me', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    });
+  },
+
+  updateEmailMe(payload: UpdateEmailRequest) {
+    return apiRequest<MessageResponse>('/api/auth/update-email/me', {
+      method: 'PUT',
+      body: JSON.stringify(payload),
     });
   },
 };
