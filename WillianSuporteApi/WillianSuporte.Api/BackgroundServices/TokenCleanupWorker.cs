@@ -22,9 +22,9 @@ namespace WillianSuporte.Api.BackgroundServices
                 {
                     await CleanupTokensAsync(stoppingToken);
                 }
-                catch (SystemException ex)
+                catch (System.Exception ex) when (ex is not OperationCanceledException)
                 {
-                    _logger.LogError(ex, "Erro fatal durante a limpeza de Refresh Tokens.");
+                    _logger.LogError(ex, "Erro durante a limpeza de Refresh Tokens.");
                 }
 
             } while (await timer.WaitForNextTickAsync(stoppingToken));
