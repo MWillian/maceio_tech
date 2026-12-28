@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
+import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
 import { ConfirmEmailChangePage } from '../pages/auth/ConfirmEmailChangePage';
 import { ConfirmEmailPage } from '../pages/auth/ConfirmEmailPage';
 import { ConfirmPasswordChangePage } from '../pages/auth/ConfirmPasswordChangePage';
@@ -83,15 +84,7 @@ export function AppRoutes() {
 
             {/* Admin */}
             <Route element={<ProtectedRoute requiredAccessLevel={AccessLevels.Admin} />}>
-              <Route
-                path="/admin/usuarios"
-                element={
-                  <PlaceholderPage
-                    title="Usuários"
-                    description="Gerenciamento administrativo de usuários."
-                  />
-                }
-              />
+              <Route path="/admin/usuarios" element={<AdminUsersPage />} />
               <Route
                 path="/admin/usuarios/:id"
                 element={
