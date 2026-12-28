@@ -8,8 +8,10 @@ namespace WillianSuporte.Infrastructure.Communication
         private readonly string _templateBasePath;
         public TemplateRenderer()
         {
-            string baseDirectory = AppContext.BaseDirectory;
-            _templateBasePath = Path.GetFullPath(Path.Combine(baseDirectory, "..", "..", "..", "..", "WillianSuporte.Infrastructure", "Templates", "Email"));
+            var outputTemplatesPath = Path.Combine(AppContext.BaseDirectory, "Templates", "Email");
+            _templateBasePath = Directory.Exists(outputTemplatesPath)
+                ? outputTemplatesPath
+                : Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "WillianSuporte.Infrastructure", "Templates", "Email"));
         }
         public async Task<string> RenderAsync(string templateName, Dictionary<string, string> replacements)
         {
