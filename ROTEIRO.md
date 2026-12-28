@@ -28,8 +28,8 @@
 - [x] Verificar o middleware global de erro para assegurar que stack traces, credenciais ou detalhes internos do banco não vazem na resposta HTTP em produção.
 
 ## 6. Segredos e Dependências
-- [ ] Buscar por chaves de API, senhas ou tokens hardcoded no código-fonte e confirmar que tudo vem de variáveis de ambiente validadas na inicialização.
-- [ ] Rodar auditoria de dependências (ex: `npm audit` ou equivalente da stack) e listar vulnerabilidades altas/críticas para correção controlada.
+- [x] Buscar por chaves de API, senhas ou tokens hardcoded no código-fonte e confirmar que tudo vem de variáveis de ambiente validadas na inicialização.
+- [x] Rodar auditoria de dependências (ex: `npm audit` ou equivalente da stack) e listar vulnerabilidades altas/críticas para correção controlada.
 
 ## 7. Testes de Segurança e Validação Final
 - [ ] Criar/atualizar testes de integração cobrindo: acesso sem token (`401`), acesso a recurso de outro usuário (`403`), payload inválido/malicioso (`400`) e verificação de ausência de campos sensíveis na resposta.
@@ -99,3 +99,7 @@
 2. **Pacote vulnerável conhecido (NU1903)**: `Microsoft.AspNetCore.WebUtilities` 8.0.20 em `WillianSuporte.Infrastructure.csproj` com vulnerabilidade alta (`GHSA-x33c-w48q-qrgc`).
 3. **Endpoints `[Authorize]` sem policy específica**: Vários endpoints em `ServiceRequestController` (`cancel`, `approve-budget`, `download-os`, `download-receipt`, `timeline`, `GetServiceRequestById`) usam apenas `[Authorize]`, exigindo auditoria rigorosa de BOLA/IDOR na camada de aplicação.
 4. **Rota `POST /api/user`**: Ausência de `[AllowAnonymous]` explícito (embora pública por padrão sem `[Authorize]` global/fallback policy), e ausência de `FallbackPolicy` no `AddAuthorizationBuilder()`.
+
+### Auditoria de Dependências (Seção 6)
+- Removido pacote legado `Microsoft.AspNetCore.Hosting` (2.3.11) não utilizado em `WillianSuporte.Infrastructure`.
+- `dotnet list package --vulnerable --include-transitive`: único alerta restante é o pacote transitivo `Microsoft.AspNetCore.WebUtilities` (`GHSA-x33c-w48q-qrgc`, High), sem versão corrigida disponível para `net10.0` no NuGet até o momento (versão corrigida `11.0.1` exige `net11.0`).
