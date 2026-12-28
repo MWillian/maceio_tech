@@ -15,6 +15,7 @@ namespace WillianSuporte.Communication.Requests.ServiceRequest
         [StringLength(100, ErrorMessage = "Marca/Modelo deve ter no máximo 100 caracteres.")]
         public string BrandModel { get; set; } = string.Empty;
         [Required(ErrorMessage = "A descrição inicial do problema do dispositivo está vazia.")]
+        [MaxLength(1000, ErrorMessage = "A descrição do problema deve ter no máximo 1000 caracteres.")]
         public string ReportedProblem { get; set; } = string.Empty;
 
         public bool RequiresPickup { get; set; }

@@ -7,6 +7,7 @@ namespace WillianSuporte.Communication.Requests.Login
     {
         [Required(ErrorMessageResourceType = typeof(UserErrorMessages), ErrorMessageResourceName = "EMPTY_EMAIL")]
         [EmailAddress(ErrorMessageResourceType = typeof(UserErrorMessages), ErrorMessageResourceName = "INVALID_EMAIL")]
+        [MaxLength(150)]
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessageResourceType = typeof(UserErrorMessages), ErrorMessageResourceName = "EMPTY_PASSWORD")]

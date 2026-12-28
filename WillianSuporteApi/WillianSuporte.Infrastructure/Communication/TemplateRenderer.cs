@@ -1,5 +1,4 @@
 using WillianSuporte.Domain.TemplateRenderer;
-using Microsoft.AspNetCore.Hosting;
 using System.Net;
 
 namespace WillianSuporte.Infrastructure.Communication

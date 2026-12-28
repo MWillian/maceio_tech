@@ -10,6 +10,7 @@ namespace WillianSuporte.Communication.Requests.User
     public class RequestRegisterUser : IUniqueUserData, IValidatableObject
     {
         [Required(ErrorMessageResourceType = typeof(UserErrorMessages), ErrorMessageResourceName = "EMPTY_USERNAME")]
+        [MaxLength(70)]
         public string Name { get; set; } = string.Empty;
 
         [Required(ErrorMessageResourceType = typeof(UserErrorMessages), ErrorMessageResourceName = "EMPTY_EMAIL")]

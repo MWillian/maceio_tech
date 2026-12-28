@@ -6,6 +6,7 @@ namespace WillianSuporte.Communication.Requests.Auth
     public class RequestUpdatePassword
     {
         [Required(ErrorMessage = "Senha atual inválida.")]
+        [MaxLength(40)]
         public string CurrentPassword { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Nova senha inválida.")]
