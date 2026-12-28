@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
+import { ConfirmEmailPage } from '../pages/auth/ConfirmEmailPage';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
@@ -16,10 +17,7 @@ export function AppRoutes() {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/cadastro" element={<RegisterPage />} />
         </Route>
-        <Route
-          path="/confirmar-email"
-          element={<PlaceholderPage title="Confirmar E-mail" description="Confirmação de conta." />}
-        />
+        <Route path="/confirmar-email" element={<ConfirmEmailPage />} />
         <Route
           path="/reenviar-confirmacao"
           element={
