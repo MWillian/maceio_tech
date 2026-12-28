@@ -6,6 +6,7 @@ using WillianSuporte.Api.Filters;
 using WillianSuporte.Application;
 using WillianSuporte.Domain.Enums;
 using WillianSuporte.Infrastructure;
+using WillianSuporte.Infrastructure.Data;
 using QuestPDF.Infrastructure;
 using Serilog;
 using System.Security.Claims;
@@ -206,6 +207,11 @@ try
     });
 
     var app = builder.Build();
+
+    if (app.Environment.IsDevelopment())
+    {
+        await DbSeeder.SeedDevelopmentUsersAsync(app.Services);
+    }
 
     app.UseForwardedHeaders();
 
