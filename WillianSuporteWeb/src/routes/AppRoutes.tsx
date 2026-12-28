@@ -13,6 +13,7 @@ import { ProfileSecurityPage } from '../pages/profile/ProfileSecurityPage';
 import { ClientServiceRequestDetailPage } from '../pages/serviceRequests/ClientServiceRequestDetailPage';
 import { MyServiceRequestsPage } from '../pages/serviceRequests/MyServiceRequestsPage';
 import { NewServiceRequestPage } from '../pages/serviceRequests/NewServiceRequestPage';
+import { TechnicianQueuePage } from '../pages/serviceRequests/TechnicianQueuePage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { AccessLevels, UserRoles } from '../types/enums';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -64,15 +65,7 @@ export function AppRoutes() {
 
             {/* Técnico */}
             <Route element={<ProtectedRoute allowedRoles={[UserRoles.Tecnico]} />}>
-              <Route
-                path="/tecnico/fila"
-                element={
-                  <PlaceholderPage
-                    title="Fila de Novas Solicitações"
-                    description="OS aguardando aceite."
-                  />
-                }
-              />
+              <Route path="/tecnico/fila" element={<TechnicianQueuePage />} />
               <Route
                 path="/tecnico/atendimentos"
                 element={
