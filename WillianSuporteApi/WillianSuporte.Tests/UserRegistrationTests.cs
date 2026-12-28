@@ -14,7 +14,7 @@ namespace WillianSuporte.Tests;
 public class UserRegistrationTests
 {
     [Fact]
-    public async Task RegisterUser_WithoutOptionalContactData_CreatesPendingAccountAndSendsConfirmation()
+    public async Task RegisterUser_WithoutOptionalContactData_CreatesConfirmedAccountWithoutSendingConfirmation()
     {
         var userRepository = new Mock<IUserRepository>();
         var passwordEncrypter = new Mock<IPasswordEncrypter>();
@@ -23,7 +23,6 @@ public class UserRegistrationTests
         var refreshTokenRepository = new Mock<IRefreshTokenRepository>();
         var configuration = new Mock<IConfiguration>();
         User? createdUser = null;
-        string? confirmationLink = null;
 
         userRepository
             .Setup(repository => repository.ExistUserWithEmail("cliente@example.com", null))
@@ -32,13 +31,6 @@ public class UserRegistrationTests
         userRepository
             .Setup(repository => repository.Add(It.IsAny<User>()))
             .Callback<User>(user => createdUser = user)
-            .Returns(Task.CompletedTask);
-        emailService
-            .Setup(service => service.SendWelcomeConfirmationAsync(
-                It.IsAny<string>(),
-                It.IsAny<string>(),
-                It.IsAny<string>()))
-            .Callback<string, string, string>((_, _, link) => confirmationLink = link)
             .Returns(Task.CompletedTask);
         configuration.SetupGet(config => config["Frontend:BaseUrl"]).Returns("https://app.example.com/");
 
@@ -58,15 +50,20 @@ public class UserRegistrationTests
         });
 
         Assert.NotNull(createdUser);
-        Assert.False(createdUser.IsEmailConfirmed);
+        Assert.True(createdUser.IsEmailConfirmed);
         Assert.Null(createdUser.PhoneNumber);
         Assert.Null(createdUser.CPF);
         Assert.Null(createdUser.Address);
-        Assert.Equal(UserTokenPurpose.EmailConfirmation, Assert.Single(createdUser.Tokens).Purpose);
+        Assert.Empty(createdUser.Tokens);
         Assert.Equal("Cliente Teste", result.Name);
         Assert.Equal("cliente@example.com", result.Email);
-        Assert.True(result.EmailConfirmationRequired);
-        Assert.StartsWith("https://app.example.com/confirmar-email?token=", confirmationLink);
+        Assert.False(result.EmailConfirmationRequired);
+        emailService.Verify(
+            service => service.SendWelcomeConfirmationAsync(
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<string>()),
+            Times.Never);
         cepValidator.Verify(validator => validator.IsValidCepAsync(It.IsAny<string>()), Times.Never);
     }
 }

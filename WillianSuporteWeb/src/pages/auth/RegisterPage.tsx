@@ -96,15 +96,14 @@ export function RegisterPage() {
 
   if (registeredEmail) {
     return (
-      <AuthLayout title="Cadastro realizado" subtitle="Confirme seu e-mail para continuar">
+      <AuthLayout title="Cadastro realizado" subtitle="Sua conta já está pronta para uso">
         <div className="space-y-4 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
             <CheckCircle2 className="h-6 w-6" />
           </div>
           <p className="text-sm text-slate-600">
-            Enviamos um link de confirmação para{' '}
-            <span className="font-medium text-slate-900">{registeredEmail}</span>. Confirme sua
-            conta antes de fazer login.
+            Conta criada para <span className="font-medium text-slate-900">{registeredEmail}</span>.
+            Você já pode fazer login no sistema.
           </p>
           <div className="flex flex-col gap-2 pt-2">
             <Link
@@ -112,12 +111,6 @@ export function RegisterPage() {
               className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700"
             >
               Ir para o Login
-            </Link>
-            <Link
-              to="/reenviar-confirmacao"
-              className="text-sm font-medium text-blue-600 hover:underline"
-            >
-              Não recebeu? Reenviar confirmação
             </Link>
           </div>
         </div>

@@ -54,12 +54,9 @@ namespace WillianSuporte.Application.Services
             var passwordHash = _passwordEncrypter.Encrypt(request.Password);
 
             var user = UserMapper.ToUser(request, passwordHash);
-            var confirmationToken = user.GenerateEmailConfirmationToken();
+            user.ConfirmEmail();
 
             await _userRepository.Add(user);
-
-            var confirmationLink = $"{_frontendBaseUrl.TrimEnd('/')}/confirmar-email?token={Uri.EscapeDataString(confirmationToken.Token)}";
-            await _emailService.SendWelcomeConfirmationAsync(user.Email, user.Name, confirmationLink);
 
             return UserMapper.ToResponseRegisterUser(user);
         }
