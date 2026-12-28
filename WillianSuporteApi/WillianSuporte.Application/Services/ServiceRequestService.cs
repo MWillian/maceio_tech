@@ -105,6 +105,10 @@ namespace WillianSuporte.Application.Services
             ValidateDiagnosticServiceHasDiagnosis(serviceRequest);
             serviceRequest.Finish();
             await _serviceRequestRepository.Update(serviceRequest);
+            if (serviceRequest.IsPaid && serviceRequest.User is not null)
+            {
+                await SendOrderServiceReceiptAsync(serviceRequestId, technicianId, isTechnician: true);
+            }
             return ServiceRequestMapper.ToResponseUpdateServiceRequest(serviceRequest);
         }
 
@@ -201,7 +205,7 @@ namespace WillianSuporte.Application.Services
 
             await _serviceRequestRepository.Update(serviceRequest);
 
-            if (request.IsPaid.Value)
+            if (request.IsPaid.Value && serviceRequest.Status == ServiceRequestStatus.Finished)
             {
                 await SendOrderServiceReceiptAsync(serviceRequestId, technicianId, isTechnician: true);
             }
