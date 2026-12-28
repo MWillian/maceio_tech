@@ -28,12 +28,15 @@ Log.Logger = new LoggerConfiguration()
     .CreateBootstrapLogger();
 
 var builder = WebApplication.CreateBuilder(args);
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
 var allowedOrigins = builder.Configuration.GetSection("Cors:AllowedOrigins").Get<string[]>()
     ?? throw new InvalidOperationException("Configure pelo menos uma origem em Cors:AllowedOrigins.");
 
-if (allowedOrigins.Length == 0)
+if (allowedOrigins.Length == 0
+    || allowedOrigins.Any(origin => string.IsNullOrWhiteSpace(origin) || origin.Trim() == "*"))
 {
-    throw new InvalidOperationException("Configure pelo menos uma origem em Cors:AllowedOrigins.");
+    throw new InvalidOperationException("Configure origens explícitas (sem '*') em Cors:AllowedOrigins.");
 }
 
 builder.Host.UseSerilog((context, services, configuration) => configuration
@@ -219,8 +222,11 @@ try
 
     app.Use(async (context, next) =>
     {
+        context.Response.Headers.Remove("X-Powered-By");
         context.Response.Headers.Append("X-Frame-Options", "DENY");
         context.Response.Headers.Append("X-Content-Type-Options", "nosniff");
+        context.Response.Headers.Append("Referrer-Policy", "no-referrer");
+        context.Response.Headers.Append("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
         context.Response.Headers.Append("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none';");
 
         await next();

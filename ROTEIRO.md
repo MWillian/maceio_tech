@@ -23,9 +23,9 @@
 - [x] Revisar uploads de arquivos, URLs externas (risco de SSRF) e comandos de sistema, se existirem na API.
 
 ## 5. Headers, CORS e Tratamento de Erros
-- [ ] Revisar configuração de CORS (evitar `origin: '*'` em produção quando houver credenciais).
-- [ ] Garantir uso de headers de segurança (ex: `helmet` ou equivalente) e desabilitar exposição da versão do servidor (`X-Powered-By`).
-- [ ] Verificar o middleware global de erro para assegurar que stack traces, credenciais ou detalhes internos do banco não vazem na resposta HTTP em produção.
+- [x] Revisar configuração de CORS (evitar `origin: '*'` em produção quando houver credenciais).
+- [x] Garantir uso de headers de segurança (ex: `helmet` ou equivalente) e desabilitar exposição da versão do servidor (`X-Powered-By`).
+- [x] Verificar o middleware global de erro para assegurar que stack traces, credenciais ou detalhes internos do banco não vazem na resposta HTTP em produção.
 
 ## 6. Segredos e Dependências
 - [ ] Buscar por chaves de API, senhas ou tokens hardcoded no código-fonte e confirmar que tudo vem de variáveis de ambiente validadas na inicialização.
