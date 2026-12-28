@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
+import { ConfirmEmailChangePage } from '../pages/auth/ConfirmEmailChangePage';
 import { ConfirmEmailPage } from '../pages/auth/ConfirmEmailPage';
 import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
 import { LoginPage } from '../pages/auth/LoginPage';
@@ -24,15 +25,7 @@ export function AppRoutes() {
         <Route path="/reenviar-confirmacao" element={<ResendConfirmationPage />} />
         <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
         <Route path="/resetar-senha" element={<ResetPasswordPage />} />
-        <Route
-          path="/confirmar-alteracao-email"
-          element={
-            <PlaceholderPage
-              title="Confirmar Alteração de E-mail"
-              description="Confirmação de novo e-mail."
-            />
-          }
-        />
+        <Route path="/confirmar-alteracao-email" element={<ConfirmEmailChangePage />} />
         <Route
           path="/confirmar-alteracao-senha"
           element={
