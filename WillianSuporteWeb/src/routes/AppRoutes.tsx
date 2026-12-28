@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
+import { LoginPage } from '../pages/auth/LoginPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { AccessLevels, UserRoles } from '../types/enums';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -11,10 +12,7 @@ export function AppRoutes() {
       <Routes>
         {/* Rotas públicas apenas para visitantes não autenticados */}
         <Route element={<PublicOnlyRoute />}>
-          <Route
-            path="/login"
-            element={<PlaceholderPage title="Login" description="Autenticação de usuário." />}
-          />
+          <Route path="/login" element={<LoginPage />} />
           <Route
             path="/cadastro"
             element={<PlaceholderPage title="Cadastro" description="Registro de novo usuário." />}
