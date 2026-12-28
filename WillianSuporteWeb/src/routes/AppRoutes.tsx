@@ -9,6 +9,7 @@ import { RegisterPage } from '../pages/auth/RegisterPage';
 import { ResendConfirmationPage } from '../pages/auth/ResendConfirmationPage';
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
 import { ProfilePage } from '../pages/profile/ProfilePage';
+import { ProfileSecurityPage } from '../pages/profile/ProfileSecurityPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { AccessLevels, UserRoles } from '../types/enums';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -40,15 +41,7 @@ export function AppRoutes() {
               }
             />
             <Route path="/perfil" element={<ProfilePage />} />
-            <Route
-              path="/perfil/seguranca"
-              element={
-                <PlaceholderPage
-                  title="Segurança da Conta"
-                  description="Alteração de senha e e-mail."
-                />
-              }
-            />
+            <Route path="/perfil/seguranca" element={<ProfileSecurityPage />} />
             <Route
               path="/servicos"
               element={
