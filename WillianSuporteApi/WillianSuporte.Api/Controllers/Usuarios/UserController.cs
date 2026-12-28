@@ -20,6 +20,7 @@ namespace WillianSuporte.Api.Controllers.Usuarios
 
         [EnableRateLimiting("auth")]
         [HttpPost]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(ResponseError), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(ResponseRegisterUser), StatusCodes.Status202Accepted)]
         public async Task<IActionResult> Create([FromBody] RequestRegisterUser request)

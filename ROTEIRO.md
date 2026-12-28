@@ -13,9 +13,9 @@
 - [x] Verificar se fluxos de login, reset de senha e refresh token possuem proteção contra força bruta (rate limiting).
 
 ## 3. Autorização e Controle de Acesso (BOLA / IDOR)
-- [ ] Validar em todas as rotas de leitura/edição/exclusão por ID se o usuário autenticado realmente é dono do recurso ou possui permissão explícita para acessá-lo.
-- [ ] Prevenir Mass Assignment (garantir que `req.body` não seja passado direto para o ORM/banco; permitir apenas campos explicitamente listados).
-- [ ] Confirmar que endpoints administrativos bloqueiam usuários comuns no backend (e não apenas no frontend).
+- [x] Validar em todas as rotas de leitura/edição/exclusão por ID se o usuário autenticado realmente é dono do recurso ou possui permissão explícita para acessá-lo.
+- [x] Prevenir Mass Assignment (garantir que `req.body` não seja passado direto para o ORM/banco; permitir apenas campos explicitamente listados).
+- [x] Confirmar que endpoints administrativos bloqueiam usuários comuns no backend (e não apenas no frontend).
 
 ## 4. Validação de Entrada e Prevenção de Injeções
 - [ ] Validar tipo, formato, tamanho máximo e campos obrigatórios de `params`, `query` e `body` em todas as rotas (usando schema validator já adotado no projeto).
