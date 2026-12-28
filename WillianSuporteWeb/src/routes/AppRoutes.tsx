@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { DashboardPage } from '../pages/DashboardPage';
 import { ForbiddenPage } from '../pages/ForbiddenPage';
+import { NotFoundPage } from '../pages/NotFoundPage';
 import { AdminUserDetailPage } from '../pages/admin/AdminUserDetailPage';
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
 import { ConfirmEmailChangePage } from '../pages/auth/ConfirmEmailChangePage';
@@ -22,7 +23,6 @@ import { NewServiceRequestPage } from '../pages/serviceRequests/NewServiceReques
 import { TechnicianQueuePage } from '../pages/serviceRequests/TechnicianQueuePage';
 import { TechnicianServiceRequestManagePage } from '../pages/serviceRequests/TechnicianServiceRequestManagePage';
 import { TechnicianServiceRequestsPage } from '../pages/serviceRequests/TechnicianServiceRequestsPage';
-import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { AccessLevels, UserRoles } from '../types/enums';
 import { ProtectedRoute } from './ProtectedRoute';
 import { PublicOnlyRoute } from './PublicOnlyRoute';
@@ -89,15 +89,7 @@ export function AppRoutes() {
         </Route>
 
         <Route path="/acesso-negado" element={<ForbiddenPage />} />
-        <Route
-          path="*"
-          element={
-            <PlaceholderPage
-              title="Página Não Encontrada (404)"
-              description="O endereço informado não existe."
-            />
-          }
-        />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </BrowserRouter>
   );
