@@ -50,6 +50,13 @@ public class InputValidationSecurityTests
             SortBy = new string('s', 31)
         };
         Assert.False(Validate(userFilters));
+
+        var shortResetPassword = new RequestResetPasswordDto
+        {
+            Token = "token-valido",
+            NewPassword = "1234567"
+        };
+        Assert.False(Validate(shortResetPassword));
     }
 
     [Fact]
