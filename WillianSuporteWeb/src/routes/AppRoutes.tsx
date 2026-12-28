@@ -14,6 +14,7 @@ import { ClientServiceRequestDetailPage } from '../pages/serviceRequests/ClientS
 import { MyServiceRequestsPage } from '../pages/serviceRequests/MyServiceRequestsPage';
 import { NewServiceRequestPage } from '../pages/serviceRequests/NewServiceRequestPage';
 import { TechnicianQueuePage } from '../pages/serviceRequests/TechnicianQueuePage';
+import { TechnicianServiceRequestManagePage } from '../pages/serviceRequests/TechnicianServiceRequestManagePage';
 import { TechnicianServiceRequestsPage } from '../pages/serviceRequests/TechnicianServiceRequestsPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { AccessLevels, UserRoles } from '../types/enums';
@@ -70,12 +71,7 @@ export function AppRoutes() {
               <Route path="/tecnico/atendimentos" element={<TechnicianServiceRequestsPage />} />
               <Route
                 path="/tecnico/atendimentos/:id"
-                element={
-                  <PlaceholderPage
-                    title="Gestão da Ordem de Serviço"
-                    description="Diagnóstico, peças, pagamento e envio de e-mails."
-                  />
-                }
+                element={<TechnicianServiceRequestManagePage />}
               />
               <Route
                 path="/servicos/novo"
