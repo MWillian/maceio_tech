@@ -10,6 +10,7 @@ import { ResendConfirmationPage } from '../pages/auth/ResendConfirmationPage';
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
 import { ProfilePage } from '../pages/profile/ProfilePage';
 import { ProfileSecurityPage } from '../pages/profile/ProfileSecurityPage';
+import { ClientServiceRequestDetailPage } from '../pages/serviceRequests/ClientServiceRequestDetailPage';
 import { MyServiceRequestsPage } from '../pages/serviceRequests/MyServiceRequestsPage';
 import { NewServiceRequestPage } from '../pages/serviceRequests/NewServiceRequestPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
@@ -58,15 +59,7 @@ export function AppRoutes() {
             <Route element={<ProtectedRoute allowedRoles={[UserRoles.Cliente]} />}>
               <Route path="/solicitacoes" element={<MyServiceRequestsPage />} />
               <Route path="/solicitacoes/nova" element={<NewServiceRequestPage />} />
-              <Route
-                path="/solicitacoes/:id"
-                element={
-                  <PlaceholderPage
-                    title="Detalhes da Solicitação"
-                    description="Timeline, orçamento e PDFs da OS."
-                  />
-                }
-              />
+              <Route path="/solicitacoes/:id" element={<ClientServiceRequestDetailPage />} />
             </Route>
 
             {/* Técnico */}
