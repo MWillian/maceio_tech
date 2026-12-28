@@ -10,6 +10,7 @@ import { ResendConfirmationPage } from '../pages/auth/ResendConfirmationPage';
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
 import { ProfilePage } from '../pages/profile/ProfilePage';
 import { ProfileSecurityPage } from '../pages/profile/ProfileSecurityPage';
+import { MaintenanceServiceFormPage } from '../pages/services/MaintenanceServiceFormPage';
 import { MaintenanceServicesPage } from '../pages/services/MaintenanceServicesPage';
 import { ClientServiceRequestDetailPage } from '../pages/serviceRequests/ClientServiceRequestDetailPage';
 import { MyServiceRequestsPage } from '../pages/serviceRequests/MyServiceRequestsPage';
@@ -66,15 +67,7 @@ export function AppRoutes() {
                 path="/tecnico/atendimentos/:id"
                 element={<TechnicianServiceRequestManagePage />}
               />
-              <Route
-                path="/servicos/novo"
-                element={
-                  <PlaceholderPage
-                    title="Novo Serviço"
-                    description="Cadastro de serviço no catálogo."
-                  />
-                }
-              />
+              <Route path="/servicos/novo" element={<MaintenanceServiceFormPage />} />
             </Route>
 
             {/* Técnico ou Admin */}
@@ -85,15 +78,7 @@ export function AppRoutes() {
                 />
               }
             >
-              <Route
-                path="/servicos/:id/editar"
-                element={
-                  <PlaceholderPage
-                    title="Editar Serviço"
-                    description="Edição de serviço de manutenção."
-                  />
-                }
-              />
+              <Route path="/servicos/:id/editar" element={<MaintenanceServiceFormPage />} />
             </Route>
 
             {/* Admin */}
