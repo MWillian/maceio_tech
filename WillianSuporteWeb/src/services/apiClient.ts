@@ -24,10 +24,10 @@ export function configureApiAuth(
   refreshAccessToken = tokenRefresher;
 }
 
-export async function apiRequest<T>(
+async function fetchWithAuth(
   path: string,
   options: RequestInit & { skipAuthRefresh?: boolean } = {},
-): Promise<T> {
+): Promise<Response> {
   const { skipAuthRefresh, headers, ...rest } = options;
 
   const execute = async (token: string | null) => {
@@ -70,9 +70,26 @@ export async function apiRequest<T>(
     throw new ApiError(response.status, messages);
   }
 
+  return response;
+}
+
+export async function apiRequest<T>(
+  path: string,
+  options: RequestInit & { skipAuthRefresh?: boolean } = {},
+): Promise<T> {
+  const response = await fetchWithAuth(path, options);
+
   if (response.status === 204) {
     return undefined as T;
   }
 
   return (await response.json()) as T;
+}
+
+export async function apiRequestBlob(
+  path: string,
+  options: RequestInit & { skipAuthRefresh?: boolean } = {},
+): Promise<Blob> {
+  const response = await fetchWithAuth(path, options);
+  return response.blob();
 }
