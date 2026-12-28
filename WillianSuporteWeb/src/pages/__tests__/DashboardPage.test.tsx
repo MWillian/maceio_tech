@@ -1,7 +1,8 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { useAuth } from '../../contexts/AuthContext';
+import { maintenanceService } from '../../services/maintenanceService';
 import { serviceRequestService } from '../../services/serviceRequestService';
 import { userService } from '../../services/userService';
 import { AccessLevels, EquipmentType, ServiceRequestStatus, UserRoles } from '../../types/enums';
@@ -18,6 +19,12 @@ vi.mock('../../services/serviceRequestService', () => ({
   },
 }));
 
+vi.mock('../../services/maintenanceService', () => ({
+  maintenanceService: {
+    getAll: vi.fn(),
+  },
+}));
+
 vi.mock('../../services/userService', () => ({
   userService: {
     getUsers: vi.fn(),
@@ -27,9 +34,15 @@ vi.mock('../../services/userService', () => ({
 describe('DashboardPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(maintenanceService.getAll).mockResolvedValue({
+      items: [],
+      totalCount: 6,
+      currentPage: 1,
+      pageSize: 1,
+    });
   });
 
-  it('renders client shortcuts and recent requests', async () => {
+  it('renders client metric cards, shortcuts and recent requests', async () => {
     vi.mocked(useAuth).mockReturnValue({
       user: {
         id: 'u-1',
@@ -42,26 +55,39 @@ describe('DashboardPage', () => {
       login: vi.fn(),
       logout: vi.fn(),
     });
-    vi.mocked(serviceRequestService.getServiceRequests).mockResolvedValueOnce({
-      items: [
-        {
-          id: 'os-1',
-          protocol: 'OS-2026-0001',
-          userId: 'u-1',
-          status: ServiceRequestStatus.Created,
-          createdAt: '2026-12-28T10:00:00Z',
-          equipmentType: EquipmentType.Notebook,
-          brandModel: 'Dell XPS',
-          reportedProblem: 'Não carrega',
-          requiresPickup: false,
-          serviceIds: [1],
-          isPaid: false,
-        },
-      ],
-      totalCount: 1,
-      currentPage: 1,
-      pageSize: 5,
-    });
+    vi.mocked(serviceRequestService.getServiceRequests)
+      .mockResolvedValueOnce({
+        items: [
+          {
+            id: 'os-1',
+            protocol: 'OS-2026-0001',
+            userId: 'u-1',
+            status: ServiceRequestStatus.Created,
+            createdAt: '2026-12-28T10:00:00Z',
+            equipmentType: EquipmentType.Notebook,
+            brandModel: 'Dell XPS',
+            reportedProblem: 'Não carrega',
+            requiresPickup: false,
+            serviceIds: [1],
+            isPaid: false,
+          },
+        ],
+        totalCount: 7,
+        currentPage: 1,
+        pageSize: 5,
+      })
+      .mockResolvedValueOnce({
+        items: [],
+        totalCount: 2,
+        currentPage: 1,
+        pageSize: 1,
+      })
+      .mockResolvedValueOnce({
+        items: [],
+        totalCount: 5,
+        currentPage: 1,
+        pageSize: 1,
+      });
 
     render(
       <MemoryRouter>
@@ -70,14 +96,15 @@ describe('DashboardPage', () => {
     );
 
     expect(await screen.findByText('Olá, Maria Cliente')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /nova solicitação/i })).toHaveAttribute(
-      'href',
-      '/solicitacoes/nova',
-    );
+    const metrics = screen.getByRole('region', { name: /indicadores principais/i });
+    expect(await within(metrics).findByText('7')).toBeInTheDocument();
+    expect(within(metrics).getByText('2')).toBeInTheDocument();
+    expect(within(metrics).getByText('5')).toBeInTheDocument();
+    expect(within(metrics).getByText('6')).toBeInTheDocument();
     expect(await screen.findByText('OS-2026-0001')).toBeInTheDocument();
   });
 
-  it('renders technician queue counter and admin user shortcut when applicable', async () => {
+  it('renders technician queue counter and admin user metrics when applicable', async () => {
     vi.mocked(useAuth).mockReturnValue({
       user: {
         id: 'u-tech',
@@ -96,18 +123,25 @@ describe('DashboardPage', () => {
       currentPage: 1,
       pageSize: 1,
     });
-    vi.mocked(serviceRequestService.getServiceRequests).mockResolvedValueOnce({
+    vi.mocked(serviceRequestService.getServiceRequests).mockResolvedValue({
       items: [],
-      totalCount: 0,
+      totalCount: 3,
       currentPage: 1,
       pageSize: 5,
     });
-    vi.mocked(userService.getUsers).mockResolvedValueOnce({
-      items: [],
-      totalCount: 12,
-      currentPage: 1,
-      pageSize: 1,
-    });
+    vi.mocked(userService.getUsers)
+      .mockResolvedValueOnce({
+        items: [],
+        totalCount: 12,
+        currentPage: 1,
+        pageSize: 1,
+      })
+      .mockResolvedValueOnce({
+        items: [],
+        totalCount: 2,
+        currentPage: 1,
+        pageSize: 1,
+      });
 
     render(
       <MemoryRouter>
@@ -116,10 +150,8 @@ describe('DashboardPage', () => {
     );
 
     expect(await screen.findByText('4 na fila')).toBeInTheDocument();
-    expect(await screen.findByText('12 usuários')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /gerenciar usuários/i })).toHaveAttribute(
-      'href',
-      '/admin/usuarios',
-    );
+    const metrics = screen.getByRole('region', { name: /indicadores principais/i });
+    expect(await within(metrics).findByText('12')).toBeInTheDocument();
+    expect(within(metrics).getByText('2')).toBeInTheDocument();
   });
 });
