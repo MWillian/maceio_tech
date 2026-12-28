@@ -11,6 +11,7 @@ import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
 import { ProfilePage } from '../pages/profile/ProfilePage';
 import { ProfileSecurityPage } from '../pages/profile/ProfileSecurityPage';
 import { MyServiceRequestsPage } from '../pages/serviceRequests/MyServiceRequestsPage';
+import { NewServiceRequestPage } from '../pages/serviceRequests/NewServiceRequestPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { AccessLevels, UserRoles } from '../types/enums';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -56,15 +57,7 @@ export function AppRoutes() {
             {/* Cliente */}
             <Route element={<ProtectedRoute allowedRoles={[UserRoles.Cliente]} />}>
               <Route path="/solicitacoes" element={<MyServiceRequestsPage />} />
-              <Route
-                path="/solicitacoes/nova"
-                element={
-                  <PlaceholderPage
-                    title="Nova Solicitação"
-                    description="Abertura de Ordem de Serviço."
-                  />
-                }
-              />
+              <Route path="/solicitacoes/nova" element={<NewServiceRequestPage />} />
               <Route
                 path="/solicitacoes/:id"
                 element={
