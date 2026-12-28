@@ -10,6 +10,7 @@ import { ResendConfirmationPage } from '../pages/auth/ResendConfirmationPage';
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
 import { ProfilePage } from '../pages/profile/ProfilePage';
 import { ProfileSecurityPage } from '../pages/profile/ProfileSecurityPage';
+import { MyServiceRequestsPage } from '../pages/serviceRequests/MyServiceRequestsPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { AccessLevels, UserRoles } from '../types/enums';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -54,15 +55,7 @@ export function AppRoutes() {
 
             {/* Cliente */}
             <Route element={<ProtectedRoute allowedRoles={[UserRoles.Cliente]} />}>
-              <Route
-                path="/solicitacoes"
-                element={
-                  <PlaceholderPage
-                    title="Minhas Solicitações"
-                    description="Listagem de OS do cliente."
-                  />
-                }
-              />
+              <Route path="/solicitacoes" element={<MyServiceRequestsPage />} />
               <Route
                 path="/solicitacoes/nova"
                 element={
