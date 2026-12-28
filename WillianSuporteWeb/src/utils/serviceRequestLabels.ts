@@ -1,8 +1,10 @@
 import {
   EquipmentType,
+  MaintenanceServiceCategory,
   PaymentMethod,
   ServiceRequestStatus,
   type EquipmentTypeValue,
+  type MaintenanceServiceCategoryValue,
   type PaymentMethodValue,
   type ServiceRequestStatusValue,
 } from '../types/enums';
@@ -36,6 +38,14 @@ export const EQUIPMENT_LABELS: Record<EquipmentTypeValue, string> = {
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethodValue, string> = {
   [PaymentMethod.Pix]: 'Pix',
   [PaymentMethod.CreditCard]: 'Cartão de Crédito',
+};
+
+export const MAINTENANCE_CATEGORY_LABELS: Record<MaintenanceServiceCategoryValue, string> = {
+  [MaintenanceServiceCategory.ManutencaoPreventiva]: 'Manutenção Preventiva',
+  [MaintenanceServiceCategory.ManutencaoCorretiva]: 'Manutenção Corretiva',
+  [MaintenanceServiceCategory.TrocaDePecas]: 'Troca de Peças',
+  [MaintenanceServiceCategory.Montagem]: 'Montagem',
+  [MaintenanceServiceCategory.Diagnostico]: 'Diagnóstico',
 };
 
 export function formatCurrency(value: number): string {
