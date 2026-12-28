@@ -5,6 +5,7 @@ import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
 import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
 import { ResendConfirmationPage } from '../pages/auth/ResendConfirmationPage';
+import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { AccessLevels, UserRoles } from '../types/enums';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -22,10 +23,7 @@ export function AppRoutes() {
         <Route path="/confirmar-email" element={<ConfirmEmailPage />} />
         <Route path="/reenviar-confirmacao" element={<ResendConfirmationPage />} />
         <Route path="/esqueci-senha" element={<ForgotPasswordPage />} />
-        <Route
-          path="/resetar-senha"
-          element={<PlaceholderPage title="Redefinir Senha" description="Nova senha via token." />}
-        />
+        <Route path="/resetar-senha" element={<ResetPasswordPage />} />
         <Route
           path="/confirmar-alteracao-email"
           element={
