@@ -228,6 +228,66 @@ public class ServiceRequestWorkflowTests
     }
 
     [Fact]
+    public void FinishServiceRequest_RequiresPaymentConfirmation()
+    {
+        var serviceRequest = new ServiceRequest(
+            Guid.NewGuid(),
+            (EquipmentType)0,
+            "Notebook",
+            "Não liga");
+        serviceRequest.AssignTechnician(Guid.NewGuid());
+        serviceRequest.ApproveBudget("127.0.0.1", "test-agent");
+
+        Assert.Throws<WillianSuporte.Exception.ExceptionBase.DomainException>(
+            () => serviceRequest.Finish());
+
+        serviceRequest.RegisterPaymentStatus(isPaid: true, paymentMethod: PaymentMethod.Pix);
+        serviceRequest.Finish();
+
+        Assert.Equal(ServiceRequestStatus.Finished, serviceRequest.Status);
+    }
+
+    [Fact]
+    public async Task UpdateServiceRequest_RecordsInitialAndComplementaryDiagnosisHistory()
+    {
+        var technicianId = Guid.NewGuid();
+        var serviceRequest = CreateAssignedRequest(
+            technicianId,
+            serviceId: 12,
+            MaintenanceServiceCategories.Diagnostico);
+        var diagnosticService = CreateMaintenanceService(12, MaintenanceServiceCategories.Diagnostico);
+        var (service, _) = CreateUpdateService(serviceRequest, diagnosticService);
+
+        await service.UpdateServiceRequest(
+            serviceRequest.Id,
+            new RequestUpdateServiceRequest
+            {
+                TechnicalDiagnosis = "Diagnóstico inicial.",
+                PartsCost = 100
+            },
+            technicianId);
+
+        Assert.Contains(
+            serviceRequest.Histories,
+            h => h.Description == "Diagnóstico técnico inicial e orçamento adicionados.");
+
+        serviceRequest.ApproveBudget("127.0.0.1", "test-agent");
+
+        await service.UpdateServiceRequest(
+            serviceRequest.Id,
+            new RequestUpdateServiceRequest
+            {
+                TechnicalDiagnosis = "Diagnóstico inicial. Complemento: cabo flat danificado.",
+                PartsCost = 100
+            },
+            technicianId);
+
+        Assert.Contains(
+            serviceRequest.Histories,
+            h => h.Description == "Diagnóstico técnico complementar adicionado.");
+    }
+
+    [Fact]
     public void UpdateTechnicalData_AfterFinishIsRejected()
     {
         var serviceRequest = CreateFinishedRequest(Guid.NewGuid());
@@ -239,7 +299,7 @@ public class ServiceRequestWorkflowTests
     [Fact]
     public void RegisterPaymentStatus_RecordsUnpaidAndThenPaidStatus()
     {
-        var serviceRequest = CreateFinishedRequest(Guid.NewGuid());
+        var serviceRequest = CreateInProgressRequest(Guid.NewGuid());
 
         serviceRequest.RegisterPaymentStatus(isPaid: false, paymentMethod: null);
 
@@ -264,7 +324,7 @@ public class ServiceRequestWorkflowTests
             12,
             MaintenanceServiceCategories.ManutencaoCorretiva,
             price: 250);
-        var serviceRequest = CreateFinishedRequest(customer.Id, technicianId, 12);
+        var serviceRequest = CreateInProgressRequest(customer.Id, technicianId, 12);
         SetProperty(serviceRequest, nameof(ServiceRequest.User), customer);
 
         var serviceRequestRepository = new Mock<IServiceRequestRepository>();
@@ -386,6 +446,32 @@ public class ServiceRequestWorkflowTests
         return serviceRequest;
     }
 
+    private static ServiceRequest CreateInProgressRequest(
+        Guid userId,
+        Guid? technicianId = null,
+        int? serviceId = null)
+    {
+        var serviceRequest = new ServiceRequest(
+            userId,
+            (EquipmentType)0,
+            "Notebook",
+            "Não liga");
+
+        if (serviceId.HasValue)
+        {
+            serviceRequest.AddItems([
+                new ServiceRequestItem(
+                    serviceId.Value,
+                    "Serviço teste",
+                    MaintenanceServiceCategories.ManutencaoCorretiva,
+                    100)]);
+        }
+
+        serviceRequest.AssignTechnician(technicianId ?? Guid.NewGuid());
+        serviceRequest.ApproveBudget("127.0.0.1", "test-agent");
+        return serviceRequest;
+    }
+
     private static ServiceRequest CreateFinishedRequest(
         Guid userId,
         Guid? technicianId = null,
@@ -409,6 +495,7 @@ public class ServiceRequestWorkflowTests
 
         serviceRequest.AssignTechnician(technicianId ?? Guid.NewGuid());
         serviceRequest.ApproveBudget("127.0.0.1", "test-agent");
+        serviceRequest.RegisterPaymentStatus(isPaid: true, paymentMethod: PaymentMethod.Pix);
         serviceRequest.Finish();
         return serviceRequest;
     }

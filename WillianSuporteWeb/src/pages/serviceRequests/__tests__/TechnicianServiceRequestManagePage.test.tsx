@@ -115,9 +115,9 @@ describe('TechnicianServiceRequestManagePage', () => {
     ).toBeInTheDocument();
   });
 
-  it('registers payment and finishes OS after confirmation', async () => {
+  it('allows complementary diagnosis after approval, blocks finishing without payment, and finishes after payment', async () => {
     const user = userEvent.setup();
-    vi.mocked(serviceRequestService.getById).mockResolvedValue({
+    const unpaidOs = {
       id: 'os-tech-2',
       protocol: 'OS-2026-0201',
       userId: 'u-1',
@@ -132,8 +132,35 @@ describe('TechnicianServiceRequestManagePage', () => {
       acceptedAt: '2026-12-28T10:00:00Z',
       serviceIds: [1],
       isPaid: false,
-    });
+    };
+
+    vi.mocked(serviceRequestService.getById)
+      .mockResolvedValueOnce(unpaidOs)
+      .mockResolvedValueOnce({
+        ...unpaidOs,
+        technicalDiagnosis: 'Fonte substituída. Cabo revisado.',
+      })
+      .mockResolvedValue({
+        ...unpaidOs,
+        technicalDiagnosis: 'Fonte substituída. Cabo revisado.',
+        isPaid: true,
+        paymentMethod: PaymentMethod.Pix,
+      });
     vi.mocked(serviceRequestService.getTimeline).mockResolvedValue([]);
+    vi.mocked(serviceRequestService.update).mockResolvedValueOnce({
+      id: 'os-tech-2',
+      protocol: 'OS-2026-0201',
+      userId: 'u-1',
+      status: ServiceRequestStatus.InProgress,
+      createdAt: '2026-12-28T09:00:00Z',
+      equipmentType: EquipmentType.Desktop,
+      brandModel: 'Dell OptiPlex',
+      reportedProblem: 'Não liga',
+      requiresPickup: false,
+      technicalDiagnosis: 'Fonte substituída. Cabo revisado.',
+      partsCost: 250,
+      serviceIds: [1],
+    });
     vi.mocked(serviceRequestService.registerPayment).mockResolvedValueOnce(undefined);
     vi.mocked(serviceRequestService.finish).mockResolvedValueOnce({
       id: 'os-tech-2',
@@ -160,7 +187,20 @@ describe('TechnicianServiceRequestManagePage', () => {
     );
 
     await screen.findByText('Gestão da OS OS-2026-0201');
-    expect(screen.getByLabelText(/diagnóstico técnico/i)).toBeDisabled();
+    expect(screen.getByLabelText(/custo de peças/i)).toBeDisabled();
+    expect(screen.getByLabelText(/diagnóstico técnico/i)).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: /finalizar os/i })).toBeDisabled();
+
+    await user.type(screen.getByLabelText(/diagnóstico técnico/i), '. Cabo revisado.');
+    await user.click(screen.getByRole('button', { name: /salvar diagnóstico complementar/i }));
+
+    await waitFor(() => {
+      expect(serviceRequestService.update).toHaveBeenCalledWith('os-tech-2', {
+        technicalDiagnosis: 'Fonte substituída. Cabo revisado.',
+        partsCost: 250,
+        serviceIds: [1],
+      });
+    });
 
     await user.click(screen.getByLabelText(/pagamento confirmado/i));
     await user.click(screen.getByRole('button', { name: /salvar pagamento/i }));
