@@ -6,7 +6,8 @@
 Siga rigorosamente a ordem do arquivo `ROTEIRO.md`.
 
 # Critério de Conclusão
+- Crie branchs para cada funcionalidade criada.
 - A cada item checado no roteiro, valide o funcionamento e faça o commit correspondente.
 - Gere os testes para cada funcionalidade.
 
-Quando o último checkbox for marcado, toda a Feature estará pronta e testada.
+Quando o último checkbox for marcado, toda a Feature estará pronta e testada.'  
