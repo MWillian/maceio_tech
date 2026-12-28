@@ -8,6 +8,7 @@ import { LoginPage } from '../pages/auth/LoginPage';
 import { RegisterPage } from '../pages/auth/RegisterPage';
 import { ResendConfirmationPage } from '../pages/auth/ResendConfirmationPage';
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
+import { ProfilePage } from '../pages/profile/ProfilePage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { AccessLevels, UserRoles } from '../types/enums';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -38,12 +39,7 @@ export function AppRoutes() {
                 <PlaceholderPage title="Dashboard" description="Visão geral conforme perfil." />
               }
             />
-            <Route
-              path="/perfil"
-              element={
-                <PlaceholderPage title="Meu Perfil" description="Dados pessoais e endereço." />
-              }
-            />
+            <Route path="/perfil" element={<ProfilePage />} />
             <Route
               path="/perfil/seguranca"
               element={
