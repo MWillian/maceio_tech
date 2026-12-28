@@ -101,12 +101,22 @@ export function TechnicianServiceRequestManagePage() {
 
   const handleSaveBudget = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!id) return;
+    if (!id || !request) return;
     setActionErrors([]);
     setFeedback(null);
 
-    const parsedPartsCost = partsCost.trim() === '' ? null : Number(partsCost);
-    if (parsedPartsCost !== null && (Number.isNaN(parsedPartsCost) || parsedPartsCost < 0)) {
+    const canEditValues = !request.acceptedAt;
+    const parsedPartsCost = canEditValues
+      ? partsCost.trim() === ''
+        ? null
+        : Number(partsCost)
+      : (request.partsCost ?? null);
+
+    if (
+      canEditValues &&
+      parsedPartsCost !== null &&
+      (Number.isNaN(parsedPartsCost) || parsedPartsCost < 0)
+    ) {
       setActionErrors(['O custo de peças deve ser um valor numérico maior ou igual a zero.']);
       return;
     }
@@ -116,9 +126,13 @@ export function TechnicianServiceRequestManagePage() {
       await serviceRequestService.update(id, {
         technicalDiagnosis: technicalDiagnosis.trim() || undefined,
         partsCost: parsedPartsCost,
-        serviceIds: selectedServiceIds,
+        serviceIds: canEditValues ? selectedServiceIds : request.serviceIds,
       });
-      setFeedback('Diagnóstico e orçamento atualizados com sucesso.');
+      setFeedback(
+        request.acceptedAt
+          ? 'Diagnóstico técnico complementar salvo com sucesso.'
+          : 'Diagnóstico e orçamento atualizados com sucesso.',
+      );
       await loadData();
     } catch (error) {
       setActionErrors(extractErrorMessages(error));
@@ -245,8 +259,13 @@ export function TechnicianServiceRequestManagePage() {
     request.status === ServiceRequestStatus.Finished ||
     request.status === ServiceRequestStatus.Canceled ||
     request.status === ServiceRequestStatus.Rejected;
-  const canEditBudget = !request.acceptedAt && !isClosed;
-  const canFinish =
+  const canEditBudgetValues = !request.acceptedAt && !isClosed;
+  const canEditDiagnosis =
+    !isClosed &&
+    (request.status === ServiceRequestStatus.Accepted ||
+      request.status === ServiceRequestStatus.InProgress);
+  const canFinish = request.status === ServiceRequestStatus.InProgress && request.isPaid;
+  const showFinishButton =
     request.status === ServiceRequestStatus.InProgress ||
     request.status === ServiceRequestStatus.Accepted;
   const canCancel = !isClosed;
@@ -322,11 +341,17 @@ export function TechnicianServiceRequestManagePage() {
             </>
           )}
 
-          {canFinish && (
+          {showFinishButton && (
             <button
               type="button"
+              disabled={!canFinish}
+              title={
+                canFinish
+                  ? 'Finalizar ordem de serviço'
+                  : 'Confirme o pagamento antes de finalizar a OS'
+              }
               onClick={() => setConfirmAction('finish')}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-700"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <CheckCircle2 className="h-4 w-4" />
               Finalizar OS
@@ -436,9 +461,14 @@ export function TechnicianServiceRequestManagePage() {
               <h2 className="text-base font-semibold text-slate-900">
                 Diagnóstico Técnico e Orçamento
               </h2>
-              {!canEditBudget && (
+              {!canEditBudgetValues && !isClosed && (
                 <span className="text-xs font-medium text-slate-500">
-                  Edição bloqueada (orçamento aprovado ou OS encerrada)
+                  Serviços e valores bloqueados após aprovação (diagnóstico complementar liberado)
+                </span>
+              )}
+              {isClosed && (
+                <span className="text-xs font-medium text-slate-500">
+                  Edição bloqueada (OS encerrada)
                 </span>
               )}
             </div>
@@ -453,7 +483,7 @@ export function TechnicianServiceRequestManagePage() {
               <textarea
                 id="technicalDiagnosis"
                 rows={3}
-                disabled={!canEditBudget}
+                disabled={!canEditDiagnosis}
                 value={technicalDiagnosis}
                 onChange={(e) => setTechnicalDiagnosis(e.target.value)}
                 placeholder="Descreva a análise técnica, peças necessárias e recomendações..."
@@ -471,7 +501,7 @@ export function TechnicianServiceRequestManagePage() {
                   type="number"
                   step="0.01"
                   min="0"
-                  disabled={!canEditBudget}
+                  disabled={!canEditBudgetValues}
                   value={partsCost}
                   onChange={(e) => setPartsCost(e.target.value)}
                   className={INPUT_CLASS}
@@ -498,12 +528,12 @@ export function TechnicianServiceRequestManagePage() {
                       selectedServiceIds.includes(svc.id)
                         ? 'border-blue-300 bg-blue-50/60 text-slate-900'
                         : 'border-slate-200 bg-white text-slate-700'
-                    } ${!canEditBudget ? 'cursor-not-allowed opacity-70' : ''}`}
+                    } ${!canEditBudgetValues ? 'cursor-not-allowed opacity-70' : ''}`}
                   >
                     <span className="flex items-center gap-2">
                       <input
                         type="checkbox"
-                        disabled={!canEditBudget}
+                        disabled={!canEditBudgetValues}
                         checked={selectedServiceIds.includes(svc.id)}
                         onChange={() => toggleService(svc.id)}
                         className="h-4 w-4 rounded border-slate-300 text-blue-600"
@@ -518,7 +548,7 @@ export function TechnicianServiceRequestManagePage() {
               </div>
             </div>
 
-            {canEditBudget && (
+            {canEditDiagnosis && (
               <div className="flex justify-end pt-2">
                 <button
                   type="submit"
@@ -526,7 +556,11 @@ export function TechnicianServiceRequestManagePage() {
                   className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
                 >
                   <Save className="h-4 w-4" />
-                  {isSavingBudget ? 'Salvando...' : 'Salvar Diagnóstico'}
+                  {isSavingBudget
+                    ? 'Salvando...'
+                    : request.acceptedAt
+                      ? 'Salvar Diagnóstico Complementar'
+                      : 'Salvar Diagnóstico'}
                 </button>
               </div>
             )}

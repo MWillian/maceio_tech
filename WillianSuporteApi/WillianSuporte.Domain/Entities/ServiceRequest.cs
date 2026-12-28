@@ -164,6 +164,10 @@ namespace WillianSuporte.Domain.Entities
             {
                 throw new DomainException("O orçamento precisa ser aprovado pelo cliente antes de finalizar o serviço.");
             }
+            if (!IsPaid)
+            {
+                throw new DomainException("O pagamento precisa ser confirmado antes de finalizar o serviço.");
+            }
             Status = ServiceRequestStatus.Finished;
             _histories.Add(new ServiceRequestHistory(this.Id, ServiceRequestHistoryStatus.Finished, "Serviço finalizado com sucesso."));
         }
@@ -205,9 +209,9 @@ namespace WillianSuporte.Domain.Entities
         }
         public void RegisterPaymentStatus(bool isPaid, PaymentMethod? paymentMethod)
         {
-            if (Status != ServiceRequestStatus.Finished)
+            if (Status != ServiceRequestStatus.InProgress && Status != ServiceRequestStatus.Finished)
             {
-                throw new DomainException("O pagamento só pode ser informado para solicitações finalizadas.");
+                throw new DomainException("O pagamento só pode ser informado para solicitações em andamento ou finalizadas.");
             }
 
             if (!isPaid)
@@ -256,8 +260,25 @@ namespace WillianSuporte.Domain.Entities
 
             ValidateNonNegativeValue(partsCost, "Valor de peças");
 
+            var hadDiagnosis = !string.IsNullOrWhiteSpace(TechnicalDiagnosis);
+            var hasNewDiagnosis = !string.IsNullOrWhiteSpace(technicalDiagnosis);
+            var diagnosisChanged = hasNewDiagnosis &&
+                !string.Equals(TechnicalDiagnosis?.Trim(), technicalDiagnosis.Trim(), StringComparison.Ordinal);
+
             TechnicalDiagnosis = technicalDiagnosis;
             PartsCost = partsCost;
+
+            if (diagnosisChanged)
+            {
+                var historyStatus = Status == ServiceRequestStatus.InProgress
+                    ? ServiceRequestHistoryStatus.InProgress
+                    : ServiceRequestHistoryStatus.Accepted;
+                var historyMessage = hadDiagnosis
+                    ? "Diagnóstico técnico complementar adicionado."
+                    : "Diagnóstico técnico inicial e orçamento adicionados.";
+
+                _histories.Add(new ServiceRequestHistory(this.Id, historyStatus, historyMessage));
+            }
         }
         public void AddItems(List<ServiceRequestItem> incomingItems)
         {
