@@ -42,6 +42,7 @@ export function AdminUserDetailPage() {
     try {
       await userService.activateUser(id);
       setFeedback(`Usuário "${user.name}" ativado com sucesso.`);
+      await loadUser();
     } catch (error) {
       setActionErrors(extractErrorMessages(error));
     } finally {
@@ -58,6 +59,7 @@ export function AdminUserDetailPage() {
       await userService.deactivateUser(id);
       setConfirmDeactivate(false);
       setFeedback(`Usuário "${user.name}" desativado com sucesso.`);
+      await loadUser();
     } catch (error) {
       setActionErrors(extractErrorMessages(error));
     } finally {
@@ -89,6 +91,8 @@ export function AdminUserDetailPage() {
     );
   }
 
+  const isUserActive = user.isActive ?? true;
+
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -100,16 +104,27 @@ export function AdminUserDetailPage() {
             <ArrowLeft className="h-3.5 w-3.5" />
             Voltar para Usuários
           </Link>
-          <h1 className="mt-2 text-xl font-semibold text-slate-900">{user.name}</h1>
+          <div className="mt-2 flex flex-wrap items-center gap-2.5">
+            <h1 className="text-xl font-semibold text-slate-900">{user.name}</h1>
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                isUserActive
+                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                  : 'border-zinc-200 bg-zinc-100 text-zinc-600'
+              }`}
+            >
+              {isUserActive ? 'Ativo' : 'Inativo'}
+            </span>
+          </div>
           <p className="mt-1 text-xs text-slate-500">ID: {user.id}</p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            disabled={isProcessing}
+            disabled={isProcessing || isUserActive}
             onClick={() => void handleActivate()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-300 bg-emerald-50 px-3.5 py-2 text-sm font-medium text-emerald-800 hover:bg-emerald-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
           >
             <UserCheck className="h-4 w-4" />
             Ativar
@@ -117,9 +132,9 @@ export function AdminUserDetailPage() {
 
           <button
             type="button"
-            disabled={isProcessing}
+            disabled={isProcessing || !isUserActive}
             onClick={() => setConfirmDeactivate(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-white px-3.5 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-white px-3.5 py-2 text-sm font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
           >
             <UserX className="h-4 w-4" />
             Desativar

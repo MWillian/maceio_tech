@@ -17,6 +17,7 @@ export interface ApiUserResponse {
   phoneNumber?: { number: string } | string | null;
   cpf?: { number: string } | string | null;
   address?: AddressDto | null;
+  isActive?: boolean;
 }
 
 export interface UserProfile {
@@ -26,6 +27,7 @@ export interface UserProfile {
   phoneNumber: string | null;
   cpf: string | null;
   address: AddressDto | null;
+  isActive?: boolean;
 }
 
 export interface UpdateUserRequest {
@@ -70,6 +72,7 @@ export function normalizeUserProfile(raw: ApiUserResponse): UserProfile {
     phoneNumber: extractValueObjectString(raw.phoneNumber),
     cpf: extractValueObjectString(raw.cpf),
     address: raw.address ?? null,
+    isActive: raw.isActive ?? true,
   };
 }
 

@@ -10,5 +10,6 @@ namespace WillianSuporte.Communication.Responses.User
         public PhoneNumber? PhoneNumber { get; set; }
         public Address? Address { get; set; }
         public Cpf? Cpf { get; set; }
+        public bool IsActive { get; set; }
     }
 }

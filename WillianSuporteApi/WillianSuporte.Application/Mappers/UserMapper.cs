@@ -52,7 +52,8 @@ namespace WillianSuporte.Application.Mappers
                 Address = user.Address,
                 Cpf = user.CPF,
                 Email = user.Email,
-                PhoneNumber = user.PhoneNumber
+                PhoneNumber = user.PhoneNumber,
+                IsActive = user.IsActive
             };
         }
         public static Communication.Responses.PagedResult<ResponseGetUser> ToResponseGetUsers(PagedResult<User> users)

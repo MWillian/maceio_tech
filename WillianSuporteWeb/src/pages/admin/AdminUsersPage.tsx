@@ -299,12 +299,14 @@ export function AdminUsersPage() {
                     <th className="px-4 py-3">E-mail</th>
                     <th className="px-4 py-3">Telefone</th>
                     <th className="px-4 py-3">CPF</th>
+                    <th className="px-4 py-3">Status</th>
                     <th className="px-4 py-3 text-right">Ações</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   {items.map((user) => {
                     const isBusy = processingId === user.id;
+                    const isUserActive = user.isActive ?? true;
                     return (
                       <tr key={user.id} className="hover:bg-slate-50/70">
                         <td className="px-4 py-3 font-medium text-slate-900">{user.name}</td>
@@ -314,6 +316,17 @@ export function AdminUsersPage() {
                         </td>
                         <td className="px-4 py-3 text-slate-600">
                           {user.cpf ?? 'Não informado'}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span
+                            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+                              isUserActive
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                : 'border-zinc-200 bg-zinc-100 text-zinc-600'
+                            }`}
+                          >
+                            {isUserActive ? 'Ativo' : 'Inativo'}
+                          </span>
                         </td>
                         <td className="px-4 py-3 text-right">
                           <div className="inline-flex items-center gap-1.5">
@@ -327,9 +340,9 @@ export function AdminUsersPage() {
 
                             <button
                               type="button"
-                              disabled={isBusy}
+                              disabled={isBusy || isUserActive}
                               onClick={() => void handleActivate(user)}
-                              className="inline-flex items-center gap-1 rounded-md border border-emerald-200 px-2.5 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-md border border-emerald-200 px-2.5 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
                             >
                               <UserCheck className="h-3.5 w-3.5" />
                               Ativar
@@ -337,9 +350,9 @@ export function AdminUsersPage() {
 
                             <button
                               type="button"
-                              disabled={isBusy}
+                              disabled={isBusy || !isUserActive}
                               onClick={() => setConfirmDeactivateUser(user)}
-                              className="inline-flex items-center gap-1 rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-md border border-red-200 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
                             >
                               <UserX className="h-3.5 w-3.5" />
                               Desativar

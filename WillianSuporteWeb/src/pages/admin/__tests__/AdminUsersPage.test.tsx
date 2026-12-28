@@ -62,20 +62,30 @@ describe('AdminUsersPage', () => {
     });
   });
 
-  it('activates and deactivates user with confirmation', async () => {
+  it('disables opposite action button based on user isActive state and toggles status', async () => {
     const user = userEvent.setup();
     vi.mocked(userService.getUsers).mockResolvedValue({
       items: [
         {
-          id: 'u-2',
+          id: 'u-inactive',
           name: 'Carlos Souza',
           email: 'carlos@teste.com',
           phoneNumber: null,
           cpf: null,
           address: null,
+          isActive: false,
+        },
+        {
+          id: 'u-active',
+          name: 'Beatriz Lima',
+          email: 'beatriz@teste.com',
+          phoneNumber: null,
+          cpf: null,
+          address: null,
+          isActive: true,
         },
       ],
-      totalCount: 1,
+      totalCount: 2,
       currentPage: 1,
       pageSize: 10,
     });
@@ -89,18 +99,25 @@ describe('AdminUsersPage', () => {
     );
 
     await screen.findByText('Carlos Souza');
-    await user.click(screen.getByRole('button', { name: /^ativar$/i }));
+    const activateButtons = screen.getAllByRole('button', { name: /^ativar$/i });
+    const deactivateButtons = screen.getAllByRole('button', { name: /^desativar$/i });
 
+    expect(activateButtons[0]).not.toBeDisabled();
+    expect(deactivateButtons[0]).toBeDisabled();
+    expect(activateButtons[1]).toBeDisabled();
+    expect(deactivateButtons[1]).not.toBeDisabled();
+
+    await user.click(activateButtons[0]);
     await waitFor(() => {
-      expect(userService.activateUser).toHaveBeenCalledWith('u-2');
+      expect(userService.activateUser).toHaveBeenCalledWith('u-inactive');
     });
 
-    await user.click(screen.getByRole('button', { name: /^desativar$/i }));
+    await user.click(deactivateButtons[1]);
     expect(userService.deactivateUser).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole('button', { name: /confirmar desativação/i }));
     await waitFor(() => {
-      expect(userService.deactivateUser).toHaveBeenCalledWith('u-2');
+      expect(userService.deactivateUser).toHaveBeenCalledWith('u-active');
     });
   });
 });
