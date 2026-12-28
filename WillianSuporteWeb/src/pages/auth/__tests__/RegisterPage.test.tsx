@@ -30,12 +30,12 @@ describe('RegisterPage', () => {
     spy.mockRestore();
   });
 
-  it('submits valid registration and displays email confirmation instructions', async () => {
+  it('submits valid registration and displays immediate login instructions', async () => {
     const user = userEvent.setup();
     const spy = vi.spyOn(authService, 'registerUser').mockResolvedValue({
       name: 'Maria da Silva',
       email: 'maria@example.com',
-      emailConfirmationRequired: true,
+      emailConfirmationRequired: false,
     });
 
     render(
@@ -59,6 +59,7 @@ describe('RegisterPage', () => {
 
     expect(await screen.findByText(/cadastro realizado/i)).toBeInTheDocument();
     expect(screen.getByText('maria@example.com')).toBeInTheDocument();
+    expect(screen.getByText(/você já pode fazer login no sistema/i)).toBeInTheDocument();
 
     spy.mockRestore();
   });
