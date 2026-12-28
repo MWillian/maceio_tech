@@ -32,8 +32,8 @@
 - [x] Rodar auditoria de dependências (ex: `npm audit` ou equivalente da stack) e listar vulnerabilidades altas/críticas para correção controlada.
 
 ## 7. Testes de Segurança e Validação Final
-- [ ] Criar/atualizar testes de integração cobrindo: acesso sem token (`401`), acesso a recurso de outro usuário (`403`), payload inválido/malicioso (`400`) e verificação de ausência de campos sensíveis na resposta.
-- [ ] Rodar a suíte de testes completa e o linter/typecheck do projeto garantindo que nenhuma rota existente quebrou.
+- [x] Criar/atualizar testes de integração cobrindo: acesso sem token (`401`), acesso a recurso de outro usuário (`403`), payload inválido/malicioso (`400`) e verificação de ausência de campos sensíveis na resposta.
+- [x] Rodar a suíte de testes completa e o linter/typecheck do projeto garantindo que nenhuma rota existente quebrou.
 
 ---
 
