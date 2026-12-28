@@ -85,3 +85,76 @@ describe('ProfileSecurityPage - password change', () => {
     spy.mockRestore();
   });
 });
+
+describe('ProfileSecurityPage - email change', () => {
+  it('validates email format and required current password before submitting', async () => {
+    const user = userEvent.setup();
+    const spy = vi.spyOn(authService, 'updateEmailMe');
+
+    render(
+      <MemoryRouter>
+        <ProfileSecurityPage />
+      </MemoryRouter>,
+    );
+
+    await user.type(screen.getByLabelText(/novo e-mail/i), 'invalido');
+    await user.click(screen.getByRole('button', { name: /solicitar alteração de e-mail/i }));
+
+    expect(await screen.findByText('Informe um e-mail válido.')).toBeInTheDocument();
+    expect(screen.getByText('Informe sua senha atual.')).toBeInTheDocument();
+    expect(spy).not.toHaveBeenCalled();
+
+    spy.mockRestore();
+  });
+
+  it('submits valid email change request and displays confirmation message', async () => {
+    const user = userEvent.setup();
+    const spy = vi.spyOn(authService, 'updateEmailMe').mockResolvedValue({
+      message: 'Enviamos um link de confirmação para o novo e-mail.',
+    });
+
+    render(
+      <MemoryRouter>
+        <ProfileSecurityPage />
+      </MemoryRouter>,
+    );
+
+    await user.type(screen.getByLabelText(/novo e-mail/i), 'novo@example.com');
+    await user.type(screen.getByLabelText(/senha atual para confirmação/i), 'SenhaAtual123');
+    await user.click(screen.getByRole('button', { name: /solicitar alteração de e-mail/i }));
+
+    await waitFor(() => {
+      expect(spy).toHaveBeenCalledWith({
+        newEmail: 'novo@example.com',
+        currentPassword: 'SenhaAtual123',
+      });
+    });
+
+    expect(
+      await screen.findByText('Enviamos um link de confirmação para o novo e-mail.'),
+    ).toBeInTheDocument();
+
+    spy.mockRestore();
+  });
+
+  it('displays conflict error (409) when new email is already registered', async () => {
+    const user = userEvent.setup();
+    const spy = vi
+      .spyOn(authService, 'updateEmailMe')
+      .mockRejectedValue(new ApiError(409, ['Email já cadastrado.']));
+
+    render(
+      <MemoryRouter>
+        <ProfileSecurityPage />
+      </MemoryRouter>,
+    );
+
+    await user.type(screen.getByLabelText(/novo e-mail/i), 'usado@example.com');
+    await user.type(screen.getByLabelText(/senha atual para confirmação/i), 'SenhaAtual123');
+    await user.click(screen.getByRole('button', { name: /solicitar alteração de e-mail/i }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Email já cadastrado.');
+
+    spy.mockRestore();
+  });
+});

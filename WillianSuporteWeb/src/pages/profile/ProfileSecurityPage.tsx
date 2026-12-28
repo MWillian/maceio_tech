@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, KeyRound } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, KeyRound, Mail } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link } from 'react-router-dom';
@@ -11,12 +11,19 @@ interface UpdatePasswordFormValues {
   confirmNewPassword: string;
 }
 
+interface UpdateEmailFormValues {
+  newEmail: string;
+  currentPassword: string;
+}
+
 const INPUT_CLASS =
   'mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-none';
 
 export function ProfileSecurityPage() {
   const [passwordErrors, setPasswordErrors] = useState<string[]>([]);
   const [passwordSuccess, setPasswordSuccess] = useState<string | null>(null);
+  const [emailErrors, setEmailErrors] = useState<string[]>([]);
+  const [emailSuccess, setEmailSuccess] = useState<string | null>(null);
 
   const {
     register: registerPassword,
@@ -28,6 +35,18 @@ export function ProfileSecurityPage() {
       currentPassword: '',
       newPassword: '',
       confirmNewPassword: '',
+    },
+  });
+
+  const {
+    register: registerEmail,
+    handleSubmit: handleEmailSubmit,
+    reset: resetEmailForm,
+    formState: { errors: mailErrors, isSubmitting: isSubmittingEmail },
+  } = useForm<UpdateEmailFormValues>({
+    defaultValues: {
+      newEmail: '',
+      currentPassword: '',
     },
   });
 
@@ -44,6 +63,21 @@ export function ProfileSecurityPage() {
       resetPasswordForm();
     } catch (error) {
       setPasswordErrors(extractErrorMessages(error));
+    }
+  };
+
+  const onSubmitEmail = async (values: UpdateEmailFormValues) => {
+    setEmailErrors([]);
+    setEmailSuccess(null);
+    try {
+      const response = await authService.updateEmailMe({
+        newEmail: values.newEmail.trim(),
+        currentPassword: values.currentPassword,
+      });
+      setEmailSuccess(response.message);
+      resetEmailForm();
+    } catch (error) {
+      setEmailErrors(extractErrorMessages(error));
     }
   };
 
@@ -158,6 +192,84 @@ export function ProfileSecurityPage() {
             className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmittingPassword ? 'Solicitando...' : 'Solicitar alteração de senha'}
+          </button>
+        </form>
+      </section>
+
+      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-xs">
+        <div className="flex items-center gap-2">
+          <Mail className="h-5 w-5 text-blue-600" />
+          <h2 className="text-base font-semibold text-slate-900">Alterar E-mail</h2>
+        </div>
+
+        <form
+          onSubmit={handleEmailSubmit(onSubmitEmail)}
+          className="mt-4 max-w-lg space-y-4"
+          noValidate
+        >
+          <ApiErrorAlert messages={emailErrors} />
+
+          {emailSuccess ? (
+            <div
+              role="status"
+              className="flex items-center gap-2 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"
+            >
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              <span>{emailSuccess}</span>
+            </div>
+          ) : null}
+
+          <div>
+            <label htmlFor="newEmail" className="block text-sm font-medium text-slate-700">
+              Novo e-mail
+            </label>
+            <input
+              id="newEmail"
+              type="email"
+              autoComplete="email"
+              className={INPUT_CLASS}
+              {...registerEmail('newEmail', {
+                required: 'Informe o novo e-mail.',
+                maxLength: { value: 40, message: 'O e-mail deve ter no máximo 40 caracteres.' },
+                pattern: {
+                  value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                  message: 'Informe um e-mail válido.',
+                },
+              })}
+            />
+            {mailErrors.newEmail ? (
+              <p className="mt-1 text-xs text-red-600">{mailErrors.newEmail.message}</p>
+            ) : null}
+          </div>
+
+          <div>
+            <label
+              htmlFor="emailCurrentPassword"
+              className="block text-sm font-medium text-slate-700"
+            >
+              Senha atual para confirmação
+            </label>
+            <input
+              id="emailCurrentPassword"
+              type="password"
+              autoComplete="current-password"
+              className={INPUT_CLASS}
+              {...registerEmail('currentPassword', {
+                required: 'Informe sua senha atual.',
+                maxLength: { value: 40, message: 'A senha deve ter no máximo 40 caracteres.' },
+              })}
+            />
+            {mailErrors.currentPassword ? (
+              <p className="mt-1 text-xs text-red-600">{mailErrors.currentPassword.message}</p>
+            ) : null}
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmittingEmail}
+            className="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {isSubmittingEmail ? 'Solicitando...' : 'Solicitar alteração de e-mail'}
           </button>
         </form>
       </section>
