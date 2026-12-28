@@ -3,20 +3,23 @@ import { AppShell } from '../components/AppShell';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { AccessLevels, UserRoles } from '../types/enums';
 import { ProtectedRoute } from './ProtectedRoute';
+import { PublicOnlyRoute } from './PublicOnlyRoute';
 
 export function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* Rotas públicas de Autenticação */}
-        <Route
-          path="/login"
-          element={<PlaceholderPage title="Login" description="Autenticação de usuário." />}
-        />
-        <Route
-          path="/cadastro"
-          element={<PlaceholderPage title="Cadastro" description="Registro de novo usuário." />}
-        />
+        {/* Rotas públicas apenas para visitantes não autenticados */}
+        <Route element={<PublicOnlyRoute />}>
+          <Route
+            path="/login"
+            element={<PlaceholderPage title="Login" description="Autenticação de usuário." />}
+          />
+          <Route
+            path="/cadastro"
+            element={<PlaceholderPage title="Cadastro" description="Registro de novo usuário." />}
+          />
+        </Route>
         <Route
           path="/confirmar-email"
           element={<PlaceholderPage title="Confirmar E-mail" description="Confirmação de conta." />}
