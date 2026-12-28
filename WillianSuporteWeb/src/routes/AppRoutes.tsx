@@ -10,6 +10,7 @@ import { ResendConfirmationPage } from '../pages/auth/ResendConfirmationPage';
 import { ResetPasswordPage } from '../pages/auth/ResetPasswordPage';
 import { ProfilePage } from '../pages/profile/ProfilePage';
 import { ProfileSecurityPage } from '../pages/profile/ProfileSecurityPage';
+import { MaintenanceServicesPage } from '../pages/services/MaintenanceServicesPage';
 import { ClientServiceRequestDetailPage } from '../pages/serviceRequests/ClientServiceRequestDetailPage';
 import { MyServiceRequestsPage } from '../pages/serviceRequests/MyServiceRequestsPage';
 import { NewServiceRequestPage } from '../pages/serviceRequests/NewServiceRequestPage';
@@ -48,15 +49,7 @@ export function AppRoutes() {
             />
             <Route path="/perfil" element={<ProfilePage />} />
             <Route path="/perfil/seguranca" element={<ProfileSecurityPage />} />
-            <Route
-              path="/servicos"
-              element={
-                <PlaceholderPage
-                  title="Catálogo de Serviços"
-                  description="Listagem de serviços de manutenção."
-                />
-              }
-            />
+            <Route path="/servicos" element={<MaintenanceServicesPage />} />
 
             {/* Cliente */}
             <Route element={<ProtectedRoute allowedRoles={[UserRoles.Cliente]} />}>
