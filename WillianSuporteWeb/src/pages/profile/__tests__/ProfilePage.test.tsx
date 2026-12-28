@@ -1,13 +1,26 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
+import * as AuthContextModule from '../../../contexts/AuthContext';
 import { ApiError } from '../../../services/apiClient';
 import { userService } from '../../../services/userService';
 import { ProfilePage } from '../ProfilePage';
 
+function mockAuthenticatedUser(logoutMock = vi.fn().mockResolvedValue(undefined)) {
+  vi.spyOn(AuthContextModule, 'useAuth').mockReturnValue({
+    user: { id: 'u-1', name: 'Ana Pereira Silva', role: 'Cliente', accessLevel: 'Comum' },
+    accessToken: 'jwt-token',
+    isLoading: false,
+    login: vi.fn(),
+    logout: logoutMock,
+  });
+  return logoutMock;
+}
+
 describe('ProfilePage', () => {
   it('loads and displays user profile details and missing CPF warning', async () => {
+    mockAuthenticatedUser();
     const spy = vi.spyOn(userService, 'getMe').mockResolvedValue({
       id: 'u-1',
       name: 'Ana Pereira Silva',
@@ -46,6 +59,7 @@ describe('ProfilePage', () => {
   });
 
   it('hides missing CPF warning when CPF is present', async () => {
+    mockAuthenticatedUser();
     const spy = vi.spyOn(userService, 'getMe').mockResolvedValue({
       id: 'u-2',
       name: 'Bruno Lima Santos',
@@ -69,6 +83,7 @@ describe('ProfilePage', () => {
   });
 
   it('updates profile and sends clearPhoneNumber without phoneNumber value when checked', async () => {
+    mockAuthenticatedUser();
     const user = userEvent.setup();
     const getSpy = vi.spyOn(userService, 'getMe').mockResolvedValue({
       id: 'u-1',
@@ -121,6 +136,7 @@ describe('ProfilePage', () => {
   });
 
   it('displays API error when updateMe fails', async () => {
+    mockAuthenticatedUser();
     const user = userEvent.setup();
     const getSpy = vi.spyOn(userService, 'getMe').mockResolvedValue({
       id: 'u-1',
@@ -147,5 +163,47 @@ describe('ProfilePage', () => {
 
     getSpy.mockRestore();
     updateSpy.mockRestore();
+  });
+
+  it('opens deactivation modal, cancels, and deactivates account with logout and redirect', async () => {
+    const logoutMock = mockAuthenticatedUser();
+    const user = userEvent.setup();
+    const getSpy = vi.spyOn(userService, 'getMe').mockResolvedValue({
+      id: 'u-1',
+      name: 'Ana Pereira Silva',
+      email: 'ana@example.com',
+      phoneNumber: null,
+      cpf: '12345678909',
+      address: null,
+    });
+    const deactivateSpy = vi.spyOn(userService, 'deactivateMe').mockResolvedValue(undefined);
+
+    render(
+      <MemoryRouter initialEntries={['/perfil']}>
+        <Routes>
+          <Route path="/perfil" element={<ProfilePage />} />
+          <Route path="/login" element={<div>Login Page</div>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    await user.click(await screen.findByRole('button', { name: /desativar minha conta/i }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /cancelar/i }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(deactivateSpy).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole('button', { name: /desativar minha conta/i }));
+    await user.click(screen.getByRole('button', { name: /confirmar desativação/i }));
+
+    await waitFor(() => {
+      expect(deactivateSpy).toHaveBeenCalledTimes(1);
+      expect(logoutMock).toHaveBeenCalledTimes(1);
+    });
+    expect(await screen.findByText('Login Page')).toBeInTheDocument();
+
+    getSpy.mockRestore();
+    deactivateSpy.mockRestore();
   });
 });

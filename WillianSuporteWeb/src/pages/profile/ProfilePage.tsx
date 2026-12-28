@@ -1,8 +1,9 @@
-import { AlertTriangle, CheckCircle2, Loader2, Shield } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Loader2, Shield, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ApiErrorAlert } from '../../components/ApiErrorAlert';
+import { useAuth } from '../../contexts/AuthContext';
 import { extractErrorMessages } from '../../services/authService';
 import {
   profileFromUpdateResponse,
@@ -47,11 +48,16 @@ function toFormValues(profile: UserProfile): ProfileFormValues {
 }
 
 export function ProfilePage() {
+  const { logout } = useAuth();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadErrors, setLoadErrors] = useState<string[]>([]);
   const [submitErrors, setSubmitErrors] = useState<string[]>([]);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [isDeactivateModalOpen, setIsDeactivateModalOpen] = useState(false);
+  const [isDeactivating, setIsDeactivating] = useState(false);
+  const [deactivateErrors, setDeactivateErrors] = useState<string[]>([]);
 
   const {
     register,
@@ -461,6 +467,82 @@ export function ProfilePage() {
           </button>
         </form>
       </section>
+
+      <section className="rounded-xl border border-red-200 bg-white p-6 shadow-xs">
+        <h2 className="text-base font-semibold text-red-700">Zona de Perigo</h2>
+        <p className="mt-1 text-sm text-slate-600">
+          Ao desativar sua conta, todas as suas sessões serão encerradas e você não poderá acessar o
+          sistema até que um administrador a reative.
+        </p>
+
+        <div className="mt-4">
+          <button
+            type="button"
+            onClick={() => {
+              setDeactivateErrors([]);
+              setIsDeactivateModalOpen(true);
+            }}
+            className="inline-flex items-center gap-2 rounded-lg border border-red-300 bg-red-50 px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-100"
+          >
+            <Trash2 className="h-4 w-4" />
+            Desativar minha conta
+          </button>
+        </div>
+      </section>
+
+      {isDeactivateModalOpen ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="deactivate-modal-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 px-4"
+        >
+          <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-lg">
+            <h3 id="deactivate-modal-title" className="text-lg font-semibold text-slate-900">
+              Confirmar desativação da conta
+            </h3>
+            <p className="mt-2 text-sm text-slate-600">
+              Tem certeza que deseja desativar sua conta? Esta ação encerrará sua sessão atual
+              imediatamente.
+            </p>
+
+            <div className="mt-4">
+              <ApiErrorAlert messages={deactivateErrors} />
+            </div>
+
+            <div className="mt-6 flex justify-end gap-3">
+              <button
+                type="button"
+                disabled={isDeactivating}
+                onClick={() => setIsDeactivateModalOpen(false)}
+                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={isDeactivating}
+                onClick={async () => {
+                  setDeactivateErrors([]);
+                  setIsDeactivating(true);
+                  try {
+                    await userService.deactivateMe();
+                    await logout();
+                    navigate('/login', { replace: true });
+                  } catch (error) {
+                    setDeactivateErrors(extractErrorMessages(error));
+                  } finally {
+                    setIsDeactivating(false);
+                  }
+                }}
+                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
+              >
+                {isDeactivating ? 'Desativando...' : 'Confirmar desativação'}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }
