@@ -8,9 +8,9 @@
 - [x] Registrar no final deste arquivo (ou na saída do chat) os achados críticos antes de iniciar as correções.
 
 ## 2. Autenticação e Sessão
-- [ ] Revisar criação, validação e expiração de tokens/sessões (ex: JWT com algoritmo explícito, tempo de expiração adequado, uso de `HttpOnly`, `Secure` e `SameSite` em cookies).
-- [ ] Garantir que senhas usam hash seguro (ex: `bcrypt` ou `argon2`) e nunca retornam em respostas da API ou em logs.
-- [ ] Verificar se fluxos de login, reset de senha e refresh token possuem proteção contra força bruta (rate limiting).
+- [x] Revisar criação, validação e expiração de tokens/sessões (ex: JWT com algoritmo explícito, tempo de expiração adequado, uso de `HttpOnly`, `Secure` e `SameSite` em cookies).
+- [x] Garantir que senhas usam hash seguro (ex: `bcrypt` ou `argon2`) e nunca retornam em respostas da API ou em logs.
+- [x] Verificar se fluxos de login, reset de senha e refresh token possuem proteção contra força bruta (rate limiting).
 
 ## 3. Autorização e Controle de Acesso (BOLA / IDOR)
 - [ ] Validar em todas as rotas de leitura/edição/exclusão por ID se o usuário autenticado realmente é dono do recurso ou possui permissão explícita para acessá-lo.

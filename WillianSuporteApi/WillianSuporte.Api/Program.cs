@@ -134,6 +134,7 @@ try
             {
                 ValidateIssuerSigningKey = true,
                 IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(signingKey)),
+                ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
                 ValidateIssuer = true,
                 ValidIssuer = issuer,
                 ValidateAudience = true,
