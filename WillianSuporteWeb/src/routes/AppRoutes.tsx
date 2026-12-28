@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
+import { DashboardPage } from '../pages/DashboardPage';
 import { AdminUserDetailPage } from '../pages/admin/AdminUserDetailPage';
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
 import { ConfirmEmailChangePage } from '../pages/auth/ConfirmEmailChangePage';
@@ -44,12 +45,7 @@ export function AppRoutes() {
         {/* Rotas autenticadas */}
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>
-            <Route
-              path="/"
-              element={
-                <PlaceholderPage title="Dashboard" description="Visão geral conforme perfil." />
-              }
-            />
+            <Route path="/" element={<DashboardPage />} />
             <Route path="/perfil" element={<ProfilePage />} />
             <Route path="/perfil/seguranca" element={<ProfileSecurityPage />} />
             <Route path="/servicos" element={<MaintenanceServicesPage />} />
