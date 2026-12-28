@@ -372,6 +372,8 @@ public class ServiceRequestWorkflowTests
             },
             technicianId);
 
+        await service.FinishServiceRequest(serviceRequest.Id, technicianId);
+
         emailService.Verify(
             email => email.SendOrderServiceReceiptAsync(
                 customer.Email,
