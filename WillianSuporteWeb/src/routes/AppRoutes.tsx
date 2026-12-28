@@ -14,6 +14,7 @@ import { ClientServiceRequestDetailPage } from '../pages/serviceRequests/ClientS
 import { MyServiceRequestsPage } from '../pages/serviceRequests/MyServiceRequestsPage';
 import { NewServiceRequestPage } from '../pages/serviceRequests/NewServiceRequestPage';
 import { TechnicianQueuePage } from '../pages/serviceRequests/TechnicianQueuePage';
+import { TechnicianServiceRequestsPage } from '../pages/serviceRequests/TechnicianServiceRequestsPage';
 import { PlaceholderPage } from '../pages/PlaceholderPage';
 import { AccessLevels, UserRoles } from '../types/enums';
 import { ProtectedRoute } from './ProtectedRoute';
@@ -66,15 +67,7 @@ export function AppRoutes() {
             {/* Técnico */}
             <Route element={<ProtectedRoute allowedRoles={[UserRoles.Tecnico]} />}>
               <Route path="/tecnico/fila" element={<TechnicianQueuePage />} />
-              <Route
-                path="/tecnico/atendimentos"
-                element={
-                  <PlaceholderPage
-                    title="Atendimentos"
-                    description="Ordens de serviço em atendimento."
-                  />
-                }
-              />
+              <Route path="/tecnico/atendimentos" element={<TechnicianServiceRequestsPage />} />
               <Route
                 path="/tecnico/atendimentos/:id"
                 element={
