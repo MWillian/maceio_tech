@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
 import { DashboardPage } from '../pages/DashboardPage';
+import { ForbiddenPage } from '../pages/ForbiddenPage';
 import { AdminUserDetailPage } from '../pages/admin/AdminUserDetailPage';
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
 import { ConfirmEmailChangePage } from '../pages/auth/ConfirmEmailChangePage';
@@ -87,15 +88,7 @@ export function AppRoutes() {
           </Route>
         </Route>
 
-        <Route
-          path="/acesso-negado"
-          element={
-            <PlaceholderPage
-              title="Acesso Negado (403)"
-              description="Você não possui permissão para acessar esta página."
-            />
-          }
-        />
+        <Route path="/acesso-negado" element={<ForbiddenPage />} />
         <Route
           path="*"
           element={
