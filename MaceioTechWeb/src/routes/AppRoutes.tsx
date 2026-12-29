@@ -1,8 +1,12 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AppShell } from '../components/AppShell';
+import { PublicLayout } from '../components/PublicLayout';
 import { DashboardPage } from '../pages/DashboardPage';
 import { ForbiddenPage } from '../pages/ForbiddenPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { ContactPage } from '../pages/public/ContactPage';
+import { PublicCatalogPage } from '../pages/public/PublicCatalogPage';
+import { PublicHomePage } from '../pages/public/PublicHomePage';
 import { AdminUserDetailPage } from '../pages/admin/AdminUserDetailPage';
 import { AdminUsersPage } from '../pages/admin/AdminUsersPage';
 import { ConfirmEmailChangePage } from '../pages/auth/ConfirmEmailChangePage';
@@ -26,11 +30,24 @@ import { TechnicianServiceRequestsPage } from '../pages/serviceRequests/Technici
 import { AccessLevels, UserRoles } from '../types/enums';
 import { ProtectedRoute } from './ProtectedRoute';
 import { PublicOnlyRoute } from './PublicOnlyRoute';
+import { RootEntryContent, RootEntryPage } from './RootEntryPage';
 
 export function AppRoutes() {
   return (
     <BrowserRouter>
       <Routes>
+        {/* Entrada principal: Home pública para visitantes ou Dashboard para autenticados */}
+        <Route element={<RootEntryPage />}>
+          <Route path="/" element={<RootEntryContent />} />
+        </Route>
+
+        {/* Rotas públicas institucionais */}
+        <Route element={<PublicLayout />}>
+          <Route path="/inicio" element={<PublicHomePage />} />
+          <Route path="/catalogo" element={<PublicCatalogPage />} />
+          <Route path="/contato" element={<ContactPage />} />
+        </Route>
+
         {/* Rotas públicas apenas para visitantes não autenticados */}
         <Route element={<PublicOnlyRoute />}>
           <Route path="/login" element={<LoginPage />} />
@@ -46,7 +63,7 @@ export function AppRoutes() {
         {/* Rotas autenticadas */}
         <Route element={<ProtectedRoute />}>
           <Route element={<AppShell />}>
-            <Route path="/" element={<DashboardPage />} />
+            <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/perfil" element={<ProfilePage />} />
             <Route path="/perfil/seguranca" element={<ProfileSecurityPage />} />
             <Route path="/servicos" element={<MaintenanceServicesPage />} />
