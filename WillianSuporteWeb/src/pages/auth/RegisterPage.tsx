@@ -119,7 +119,7 @@ export function RegisterPage() {
   }
 
   return (
-    <AuthLayout title="Criar conta" subtitle="Cadastre-se no WillianSuporte">
+    <AuthLayout title="Criar conta" subtitle="Cadastre-se na MaceioTech">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <ApiErrorAlert messages={apiErrors} />
 
