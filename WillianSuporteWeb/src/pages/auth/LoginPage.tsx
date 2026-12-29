@@ -35,7 +35,7 @@ export function LoginPage() {
   };
 
   return (
-    <AuthLayout title="Entrar" subtitle="Acesse sua conta do WillianSuporte">
+    <AuthLayout title="Entrar" subtitle="Acesse sua conta da MaceioTech">
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <ApiErrorAlert messages={apiErrors} />
 

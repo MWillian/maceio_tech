@@ -10,8 +10,8 @@ namespace WillianSuporte.Tests;
 public class TokenAndPasswordSecurityTests
 {
     private const string SigningKey = "chave-secreta-de-teste-com-pelo-menos-64-bytes-para-suportar-hs512!";
-    private const string Issuer = "WillianSuporte.Api";
-    private const string Audience = "WillianSuporte.Client";
+    private const string Issuer = "MaceioTech.Api";
+    private const string Audience = "MaceioTech.Client";
 
     [Fact]
     public void GenerateToken_UsesHmacSha256AndExpectedClaims()

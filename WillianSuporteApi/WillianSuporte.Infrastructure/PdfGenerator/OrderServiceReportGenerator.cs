@@ -34,7 +34,7 @@ namespace WillianSuporte.Infrastructure.PdfGenerator
             container.Column(column =>
             {
                 column.Item().Border(1).BorderColor(Colors.Black).Background(Colors.Grey.Lighten3).Padding(8).AlignCenter()
-                    .Text("WILLIANSUPORTE - ORDEM DE SERVIÇO (PROPOSTA DE ORÇAMENTO)")
+                    .Text("MACEIOTECH - ORDEM DE SERVIÇO (PROPOSTA DE ORÇAMENTO)")
                     .FontSize(12).Bold();
 
                 column.Item().BorderLeft(1).BorderRight(1).BorderBottom(1).BorderColor(Colors.Black).Padding(5).Row(row =>
@@ -192,7 +192,7 @@ namespace WillianSuporte.Infrastructure.PdfGenerator
                     row.RelativeItem().AlignCenter().Column(c =>
                     {
                         c.Item().AlignCenter().Text("_________________________________________");
-                        c.Item().AlignCenter().PaddingTop(2).Text("WillianSuporte (Técnico Responsável)").SemiBold();
+                        c.Item().AlignCenter().PaddingTop(2).Text("MaceioTech (Técnico Responsável)").SemiBold();
                     });
                 });
             });

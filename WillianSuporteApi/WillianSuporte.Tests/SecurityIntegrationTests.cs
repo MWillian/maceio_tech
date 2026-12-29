@@ -26,8 +26,8 @@ namespace WillianSuporte.Tests;
 public class SecurityIntegrationTests
 {
     private const string SigningKey = "chave-secreta-integracao-com-pelo-menos-64-bytes-para-testes-jwt!";
-    private const string Issuer = "WillianSuporte.Api";
-    private const string Audience = "WillianSuporte.Client";
+    private const string Issuer = "MaceioTech.Api";
+    private const string Audience = "MaceioTech.Client";
 
     [Fact]
     public async Task ProtectedEndpoints_WithoutToken_Return401()
