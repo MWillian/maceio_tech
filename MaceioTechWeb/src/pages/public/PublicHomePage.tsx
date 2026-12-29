@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { SeoHead } from '../../components/SeoHead';
 import { COMPANY_INFO } from '../../constants/companyInfo';
 import { maintenanceService, type MaintenanceServiceDto } from '../../services/maintenanceService';
 import { MAINTENANCE_CATEGORY_LABELS, formatCurrency } from '../../utils/serviceRequestLabels';
@@ -98,6 +99,11 @@ export function PublicHomePage() {
 
   return (
     <div>
+      <SeoHead
+        title="MaceioTech — Suporte e Manutenção em Informática em Maceió-AL"
+        description="Manutenção preventiva e corretiva, diagnóstico técnico transparente e acompanhamento de Ordem de Serviço em Maceió-AL."
+        path="/"
+      />
       {/* Hero */}
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:py-20">

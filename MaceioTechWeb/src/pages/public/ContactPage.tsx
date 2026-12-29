@@ -2,6 +2,7 @@ import { Clock, Mail, MapPin, Phone, Send } from 'lucide-react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { ApiErrorAlert } from '../../components/ApiErrorAlert';
+import { SeoHead } from '../../components/SeoHead';
 import { COMPANY_INFO } from '../../constants/companyInfo';
 import { contactService, type ContactPayload } from '../../services/contactService';
 import { extractErrorMessages } from '../../services/authService';
@@ -44,6 +45,11 @@ export function ContactPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <SeoHead
+        title="Contato — MaceioTech"
+        description="Entre em contato com a MaceioTech para suporte e manutenção em informática em Maceió-AL."
+        path="/contato"
+      />
       <div className="max-w-2xl">
         <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Contato</h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-600">

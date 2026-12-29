@@ -2,6 +2,7 @@ import { ArrowRight, Loader2, Search } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiErrorAlert } from '../../components/ApiErrorAlert';
+import { SeoHead } from '../../components/SeoHead';
 import {
   maintenanceService,
   type MaintenanceServiceDto,
@@ -56,6 +57,11 @@ export function PublicCatalogPage() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
+      <SeoHead
+        title="Catálogo de Serviços — MaceioTech"
+        description="Consulte serviços de manutenção, montagem, troca de peças e diagnóstico técnico em Maceió-AL."
+        path="/catalogo"
+      />
       <div className="max-w-2xl">
         <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">
           Catálogo Público de Serviços

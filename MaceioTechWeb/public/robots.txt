@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+Allow: /inicio
+Allow: /catalogo
+Allow: /contato
+Disallow: /perfil
+Disallow: /solicitacoes
+Disallow: /tecnico
+Disallow: /admin
+Disallow: /servicos
+Disallow: /dashboard
+
+Sitemap: https://maceiotech.com.br/sitemap.xml
