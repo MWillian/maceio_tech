@@ -1,3 +1,4 @@
+import { StrictMode } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -10,11 +11,13 @@ describe('ConfirmEmailChangePage', () => {
     const spy = vi.spyOn(authService, 'confirmEmailChange').mockResolvedValue(undefined);
 
     render(
-      <MemoryRouter initialEntries={['/confirmar-alteracao-email?token=tok-email']}>
-        <Routes>
-          <Route path="/confirmar-alteracao-email" element={<ConfirmEmailChangePage />} />
-        </Routes>
-      </MemoryRouter>,
+      <StrictMode>
+        <MemoryRouter initialEntries={['/confirmar-alteracao-email?token=tok-email']}>
+          <Routes>
+            <Route path="/confirmar-alteracao-email" element={<ConfirmEmailChangePage />} />
+          </Routes>
+        </MemoryRouter>
+      </StrictMode>,
     );
 
     await waitFor(() => {
