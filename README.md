@@ -64,7 +64,7 @@ Execute a API pelo perfil `https` do projeto para carregar `ASPNETCORE_ENVIRONME
 
 ```powershell
 $env:ASPNETCORE_ENVIRONMENT = "Development"
-dotnet run --project .\WillianSuporteApi\WillianSuporteApi\WillianSuporte.Api.csproj
+dotnet run --project .\MaceioTechApi\MaceioTech.Api\MaceioTech.Api.csproj
 ```
 
 Para aplicar migrations:
@@ -72,8 +72,8 @@ Para aplicar migrations:
 ```powershell
 $env:ASPNETCORE_ENVIRONMENT = "Development"
 dotnet ef database update `
-  --project .\WillianSuporteApi\WillianSuporte.Infrastructure\WillianSuporte.Infrastructure.csproj `
-  --startup-project .\WillianSuporteApi\WillianSuporteApi\WillianSuporte.Api.csproj
+  --project .\MaceioTechApi\MaceioTech.Infrastructure\MaceioTech.Infrastructure.csproj `
+  --startup-project .\MaceioTechApi\MaceioTech.Api\MaceioTech.Api.csproj
 ```
 
 `POSTGRES_*` é usado pela API local e pelo Compose. `Settings__Jwt__SigningKey`, `Resend__ApiKey`, `Frontend__BaseUrl` e `Cors__AllowedOrigins__*` são lidos pela API. Não commite o `.env`; o `.gitignore` exclui arquivos de ambiente locais e mantém apenas `.env.example` versionado.
