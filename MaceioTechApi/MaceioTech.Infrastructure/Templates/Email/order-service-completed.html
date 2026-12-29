@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            background-color: #ffffff;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .header {
+            border-bottom: 2px solid #0f766e;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .os-box {
+            background-color: #f8f9fa;
+            border-left: 4px solid #0f766e;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+
+        .os-title {
+            font-size: 13px;
+            color: #666;
+            text-transform: uppercase;
+            margin: 0 0 4px 0;
+        }
+
+        .os-value {
+            font-size: 18px;
+            color: #333;
+            font-weight: bold;
+            margin: 0 0 12px 0;
+        }
+
+        .footer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #888888;
+            text-align: center;
+            border-top: 1px solid #eeeeee;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2 style="color: #0f766e; margin: 0;">Serviço Concluído</h2>
+        </div>
+
+        <p>Olá, <strong>{{CustomerName}}</strong>,</p>
+        <p>Informamos que o atendimento técnico referente à sua Ordem de Serviço foi concluído pela equipe da MaceioTech.</p>
+
+        <div class="os-box">
+            <p class="os-title">Número do Protocolo (OS)</p>
+            <p class="os-value" style="color: #0f766e;">#{{Protocol}}</p>
+
+            <p class="os-title">Equipamento</p>
+            <p class="os-value">{{BrandModel}}</p>
+
+            <p class="os-title">Valor Total</p>
+            <p class="os-value" style="margin-bottom: 0;">R$ {{TotalValue}}</p>
+        </div>
+
+        <p>Você pode acompanhar os detalhes da sua solicitação e realizar os próximos passos diretamente pelo sistema MaceioTech ou entrar em contato com o nosso suporte informando o protocolo acima.</p>
+
+        <div class="footer">
+            <p>Este é um e-mail automático enviado pelo sistema MaceioTech.</p>
+            <p>&copy; 2026 MaceioTech. Todos os direitos reservados.</p>
+        </div>
+    </div>
+</body>
+</html>

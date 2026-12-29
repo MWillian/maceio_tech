@@ -93,20 +93,12 @@ namespace MaceioTech.Infrastructure.PdfGenerator
                 column.Item().BorderLeft(1).BorderRight(1).BorderBottom(1).BorderColor(Colors.Black).Padding(5)
                     .Text("Este documento confirma o pagamento dos valores discriminados nesta ordem de serviço.")
                     .FontSize(9);
-                column.Item().PaddingTop(40).Row(row =>
+                column.Item().PaddingTop(16).Border(1).BorderColor(Colors.Grey.Medium).Background(Colors.Grey.Lighten4).Padding(8).Column(c =>
                 {
-                    row.RelativeItem().AlignCenter().Column(c =>
-                    {
-                        c.Item().AlignCenter().Text("_________________________________________");
-                        c.Item().AlignCenter().PaddingTop(2).Text("Assinatura do Cliente").SemiBold();
-                        c.Item().AlignCenter().Text(receipt.CustomerName).FontSize(9);
-                    });
-
-                    row.RelativeItem().AlignCenter().Column(c =>
-                    {
-                        c.Item().AlignCenter().Text("_________________________________________");
-                        c.Item().AlignCenter().PaddingTop(2).Text("MaceioTech (Técnico Responsável)").SemiBold();
-                    });
+                    c.Item().Text("Autenticação Eletrônica").Bold().FontSize(10);
+                    c.Item().PaddingTop(2).Text(
+                        $"Recibo emitido eletronicamente por MaceioTech em {receipt.PaymentDate:dd/MM/yyyy 'às' HH:mm} (UTC), referente à quitação confirmada via {receipt.PaymentMethod} para {receipt.CustomerName}. Dispensa assinatura física."
+                    ).FontSize(9);
                 });
             });
         }

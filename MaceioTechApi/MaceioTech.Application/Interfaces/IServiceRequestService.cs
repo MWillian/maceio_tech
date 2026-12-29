@@ -32,5 +32,6 @@ namespace MaceioTech.Application.Interfaces
         Task ApproveBudgetAsync(Guid id, Guid userId, string ipAddress, string userAgent);
         Task SendOrderServiceProposalEmailAsync(Guid serviceRequestId, Guid userId, bool isTechnician);
         Task SendOrderServiceReceiptAsync(Guid serviceRequestId, Guid userId, bool isTechnician);
+        Task NotifyServiceCompletedAsync(Guid serviceRequestId, Guid technicianId);
     }
 }

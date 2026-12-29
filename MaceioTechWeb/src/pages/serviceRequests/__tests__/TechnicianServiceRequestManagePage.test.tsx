@@ -22,6 +22,7 @@ vi.mock('../../../services/serviceRequestService', () => ({
     registerPayment: vi.fn(),
     sendOsEmail: vi.fn(),
     sendReceiptEmail: vi.fn(),
+    notifyCompleted: vi.fn(),
     downloadOsPdf: vi.fn(),
     downloadReceiptPdf: vi.fn(),
   },
@@ -162,6 +163,7 @@ describe('TechnicianServiceRequestManagePage', () => {
       serviceIds: [1],
     });
     vi.mocked(serviceRequestService.registerPayment).mockResolvedValueOnce(undefined);
+    vi.mocked(serviceRequestService.notifyCompleted).mockResolvedValueOnce(undefined);
     vi.mocked(serviceRequestService.finish).mockResolvedValueOnce({
       id: 'os-tech-2',
       protocol: 'OS-2026-0201',
@@ -210,6 +212,11 @@ describe('TechnicianServiceRequestManagePage', () => {
         isPaid: true,
         paymentMethod: PaymentMethod.Pix,
       });
+    });
+
+    await user.click(screen.getByRole('button', { name: /avisar conclusão/i }));
+    await waitFor(() => {
+      expect(serviceRequestService.notifyCompleted).toHaveBeenCalledWith('os-tech-2');
     });
 
     await user.click(screen.getByRole('button', { name: /finalizar os/i }));

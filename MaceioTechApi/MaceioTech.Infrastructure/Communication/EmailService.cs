@@ -61,6 +61,25 @@ namespace MaceioTech.Infrastructure.Communication
             );
         }
 
+        public async Task SendOrderServiceCompletedAsync(string toEmail, string customerName, string protocol, string brandModel, string totalValue)
+        {
+            var replacements = new Dictionary<string, string>
+            {
+                { "CustomerName", customerName },
+                { "Protocol", protocol },
+                { "BrandModel", brandModel },
+                { "TotalValue", totalValue }
+            };
+
+            string htmlBody = await _templateRenderer.RenderAsync("order-service-completed", replacements);
+
+            await SendRawEmailAsync(
+                toEmail,
+                $"Serviço Concluído (OS: #{protocol}) - MaceioTech",
+                htmlBody
+            );
+        }
+
         public async Task SendPasswordResetAsync(string toEmail, string customerName, string confirmationLink)
         {
             var replacements = new Dictionary<string, string>

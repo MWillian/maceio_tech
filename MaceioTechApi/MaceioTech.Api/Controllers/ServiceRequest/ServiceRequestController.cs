@@ -239,5 +239,18 @@ namespace MaceioTech.Api.Controllers.ServiceRequest
             await _serviceRequestService.SendOrderServiceReceiptAsync(serviceRequestId, userId, isTechnician);
             return NoContent();
         }
+
+        [HttpPut("{serviceRequestId:guid}/notify-completed")]
+        [Authorize(Policy = "Technician")]
+        [ProducesResponseType(StatusCodes.Status204NoContent)]
+        [ProducesResponseType(typeof(ResponseError), StatusCodes.Status401Unauthorized)]
+        [ProducesResponseType(typeof(ResponseError), StatusCodes.Status403Forbidden)]
+        [ProducesResponseType(typeof(ResponseError), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(ResponseError), StatusCodes.Status422UnprocessableEntity)]
+        public async Task<IActionResult> NotifyServiceCompleted([FromRoute] Guid serviceRequestId)
+        {
+            await _serviceRequestService.NotifyServiceCompletedAsync(serviceRequestId, GetUserId());
+            return NoContent();
+        }
     }
 }

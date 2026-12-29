@@ -329,6 +329,37 @@ namespace MaceioTech.Application.Services
             );
         }
 
+        public async Task NotifyServiceCompletedAsync(Guid serviceRequestId, Guid technicianId)
+        {
+            var serviceRequest = await _serviceRequestRepository.GetById(serviceRequestId)
+                ?? throw new NotFoundException("Solicitação de serviço não encontrada.");
+            ValidateServiceRequestTechnicianAssignment(serviceRequest, technicianId);
+
+            if (serviceRequest.Status is ServiceRequestStatus.Created
+                or ServiceRequestStatus.Canceled
+                or ServiceRequestStatus.Rejected)
+            {
+                throw new UnprocessableEntityException("Não é possível enviar o aviso de conclusão neste status da Ordem de Serviço.");
+            }
+
+            if (string.IsNullOrWhiteSpace(serviceRequest.TechnicalDiagnosis))
+            {
+                throw new UnprocessableEntityException("O aviso de conclusão só pode ser enviado após o diagnóstico técnico inicial.");
+            }
+
+            decimal totalValue = (serviceRequest.PartsCost ?? 0)
+                + serviceRequest.Items.Sum(item => item.UnitPrice * item.Quantity);
+            string formattedTotalValue = totalValue.ToString("N2", new System.Globalization.CultureInfo("pt-BR"));
+
+            await _emailService.SendOrderServiceCompletedAsync(
+                serviceRequest.User.Email,
+                serviceRequest.User.Name,
+                serviceRequest.Protocol,
+                serviceRequest.BrandModel,
+                formattedTotalValue
+            );
+        }
+
         //Helper Methods
         private async Task<ServiceRequest> ValidateServiceRequestOwner(
             Guid serviceRequestId,

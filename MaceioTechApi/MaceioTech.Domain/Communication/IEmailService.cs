@@ -8,5 +8,6 @@ namespace MaceioTech.Domain.Communication
         Task SendPasswordResetAsync(string toEmail, string customerName, string confirmationLink);
         Task SendOrderServiceProposalAsync(string toEmail, string customerName, string protocol, string totalValue, byte[] pdfAttachment, string fileName);
         Task SendOrderServiceReceiptAsync(string toEmail, string customerName, string protocol, string totalValue, byte[] pdfAttachment, string fileName);
+        Task SendOrderServiceCompletedAsync(string toEmail, string customerName, string protocol, string brandModel, string totalValue);
     }
 }

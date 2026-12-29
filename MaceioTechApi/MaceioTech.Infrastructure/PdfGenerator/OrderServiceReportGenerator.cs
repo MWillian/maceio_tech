@@ -180,20 +180,21 @@ namespace MaceioTech.Infrastructure.PdfGenerator
                     c.Item().PaddingTop(2).Text(notaText).FontSize(9).Italic().FontColor(Colors.Grey.Darken2);
                 });
 
-                column.Item().PaddingTop(40).Row(row =>
+                column.Item().PaddingTop(16).Border(1).BorderColor(Colors.Grey.Medium).Background(Colors.Grey.Lighten4).Padding(8).Column(c =>
                 {
-                    row.RelativeItem().AlignCenter().Column(c =>
+                    c.Item().Text("Validação Eletrônica").Bold().FontSize(10);
+                    if (os.AcceptedAt.HasValue)
                     {
-                        c.Item().AlignCenter().Text("_________________________________________");
-                        c.Item().AlignCenter().PaddingTop(2).Text("Assinatura do Cliente").SemiBold();
-                        c.Item().AlignCenter().Text(os.CustomerName).FontSize(9);
-                    });
-
-                    row.RelativeItem().AlignCenter().Column(c =>
+                        c.Item().PaddingTop(2).Text(
+                            $"Orçamento aprovado eletronicamente pelo cliente {os.CustomerName} em {os.AcceptedAt.Value:dd/MM/yyyy 'às' HH:mm} (UTC)."
+                        ).FontSize(9);
+                    }
+                    else
                     {
-                        c.Item().AlignCenter().Text("_________________________________________");
-                        c.Item().AlignCenter().PaddingTop(2).Text("MaceioTech (Técnico Responsável)").SemiBold();
-                    });
+                        c.Item().PaddingTop(2).Text(
+                            $"Documento emitido eletronicamente por MaceioTech para {os.CustomerName}. A aprovação do orçamento é realizada diretamente pelo sistema, dispensando assinatura física."
+                        ).FontSize(9);
+                    }
                 });
             });
         }
