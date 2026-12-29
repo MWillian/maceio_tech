@@ -65,8 +65,6 @@ Single Page Application em **React 19 + TypeScript** estilizada com **Tailwind C
 | Camada | Tecnologias |
 | :--- | :--- |
 | **Back-end** | C#, .NET 10, ASP.NET Core, Entity Framework Core, PostgreSQL 17 |
-| **Segurança & Logs** | JWT Bearer, BCrypt, Rate Limiting, Serilog |
-| **E-mail & PDF** | Resend, QuestPDF |
 | **Front-end** | React 19, TypeScript, Vite, Tailwind CSS v4, React Router v7, React Hook Form, Lucide |
 | **Qualidade & CI** | xUnit, Moq, Vitest, Testing Library, Oxlint, GitHub Actions |
 
