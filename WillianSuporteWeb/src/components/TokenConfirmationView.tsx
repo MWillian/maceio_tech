@@ -34,6 +34,14 @@ export function TokenConfirmationView({
     token ? [] : [missingTokenMessage],
   );
   const executedTokenRef = useRef<string | null>(null);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!token || executedTokenRef.current === token) {
@@ -41,23 +49,18 @@ export function TokenConfirmationView({
     }
     executedTokenRef.current = token;
 
-    let cancelled = false;
     void onConfirm(token)
       .then(() => {
-        if (!cancelled) {
+        if (isMountedRef.current) {
           setStatus('success');
         }
       })
       .catch((error: unknown) => {
-        if (!cancelled) {
+        if (isMountedRef.current) {
           setErrorMessages(extractErrorMessages(error));
           setStatus('error');
         }
       });
-
-    return () => {
-      cancelled = true;
-    };
   }, [onConfirm, token]);
 
   return (

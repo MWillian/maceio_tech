@@ -228,6 +228,61 @@ public class ServiceRequestWorkflowTests
     }
 
     [Fact]
+    public async Task GenerateAndSendOrderService_RequiresInitialDiagnosis()
+    {
+        var customer = CreateCustomer();
+        var technicianId = Guid.NewGuid();
+        var serviceRequest = CreateAssignedRequest(
+            technicianId,
+            serviceId: 12,
+            MaintenanceServiceCategories.ManutencaoCorretiva);
+        SetProperty(serviceRequest, nameof(ServiceRequest.User), customer);
+
+        var serviceRequestRepository = new Mock<IServiceRequestRepository>();
+        serviceRequestRepository
+            .Setup(repository => repository.GetById(serviceRequest.Id))
+            .ReturnsAsync(serviceRequest);
+        var userRepository = new Mock<IUserRepository>();
+        userRepository
+            .Setup(repository => repository.GetById(serviceRequest.UserId))
+            .ReturnsAsync(customer);
+        var pdfGenerator = new Mock<IOrderServiceReportGenerator>();
+        pdfGenerator
+            .Setup(generator => generator.GenerateOrderServicePdf(It.IsAny<ServiceRequestReportDto>()))
+            .Returns([1, 2, 3]);
+        var emailService = new Mock<IEmailService>();
+
+        var service = new ServiceRequestService(
+            serviceRequestRepository.Object,
+            new Mock<IMaintenanceServiceRepository>().Object,
+            userRepository.Object,
+            pdfGenerator.Object,
+            Mock.Of<IReceiptReportGenerator>(),
+            emailService.Object);
+
+        await Assert.ThrowsAsync<UnprocessableEntityException>(
+            () => service.GenerateServiceRequestPdfAsync(serviceRequest.Id, technicianId, isTechnician: true));
+        await Assert.ThrowsAsync<UnprocessableEntityException>(
+            () => service.SendOrderServiceProposalEmailAsync(serviceRequest.Id, technicianId, isTechnician: true));
+
+        serviceRequest.SetTechnicalData("Diagnóstico inicial realizado.", 50);
+
+        var pdfBytes = await service.GenerateServiceRequestPdfAsync(serviceRequest.Id, technicianId, isTechnician: true);
+        Assert.Equal([1, 2, 3], pdfBytes);
+
+        await service.SendOrderServiceProposalEmailAsync(serviceRequest.Id, technicianId, isTechnician: true);
+        emailService.Verify(
+            email => email.SendOrderServiceProposalAsync(
+                customer.Email,
+                customer.Name,
+                serviceRequest.Protocol,
+                It.IsAny<string>(),
+                pdfBytes,
+                It.IsAny<string>()),
+            Times.Once);
+    }
+
+    [Fact]
     public void FinishServiceRequest_RequiresPaymentConfirmation()
     {
         var serviceRequest = new ServiceRequest(
@@ -337,7 +392,7 @@ public class ServiceRequestWorkflowTests
             .ReturnsAsync([maintenanceService]);
         var userRepository = new Mock<IUserRepository>();
         userRepository
-            .Setup(repository => repository.GetById(customer.Id))
+            .Setup(repository => repository.GetById(serviceRequest.UserId))
             .ReturnsAsync(customer);
         ReceiptReportDto? generatedReceipt = null;
         var receiptReportGenerator = new Mock<IReceiptReportGenerator>();

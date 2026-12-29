@@ -231,6 +231,10 @@ namespace WillianSuporte.Application.Services
         public async Task<byte[]> GenerateServiceRequestPdfAsync(Guid serviceRequestId, Guid userId, bool isTechnician)
         {
             var serviceRequest = await ValidateServiceRequestOwner(serviceRequestId, userId, isTechnician);
+            if (string.IsNullOrWhiteSpace(serviceRequest.TechnicalDiagnosis))
+            {
+                throw new UnprocessableEntityException("A Ordem de Serviço só pode ser gerada após o diagnóstico técnico inicial.");
+            }
             var serviceRequestResponse = ServiceRequestMapper.ToResponseGetServiceRequest(serviceRequest);
             var customer = await _userRepository.GetById(serviceRequestResponse.UserId) ?? throw new NotFoundException("Usuário não encontrado.");
             var serviceRequestDto = ServiceRequestMapper.ToServiceRequestDto(

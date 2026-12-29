@@ -255,6 +255,7 @@ export function TechnicianServiceRequestManagePage() {
     );
   }
 
+  const hasDiagnosis = Boolean(request.technicalDiagnosis?.trim());
   const isClosed =
     request.status === ServiceRequestStatus.Finished ||
     request.status === ServiceRequestStatus.Canceled ||
@@ -304,8 +305,14 @@ export function TechnicianServiceRequestManagePage() {
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
+            disabled={!hasDiagnosis}
+            title={
+              hasDiagnosis
+                ? 'Enviar Ordem de Serviço por e-mail ao cliente'
+                : 'Adicione o diagnóstico técnico inicial para enviar a OS'
+            }
             onClick={handleSendOsEmail}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Mail className="h-4 w-4" />
             Enviar OS por e-mail
@@ -313,8 +320,14 @@ export function TechnicianServiceRequestManagePage() {
 
           <button
             type="button"
+            disabled={!hasDiagnosis}
+            title={
+              hasDiagnosis
+                ? 'Baixar Ordem de Serviço em PDF'
+                : 'Adicione o diagnóstico técnico inicial para gerar a OS'
+            }
             onClick={handleDownloadOs}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <FileText className="h-4 w-4" />
             Baixar OS (PDF)
