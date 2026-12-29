@@ -1,0 +1,16 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace MaceioTech.Communication.Requests.Auth
+{
+    public class RequestChangeEmail
+    {
+        [Required]
+        [EmailAddress]
+        [StringLength(40)]
+        public string NewEmail { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(40)]
+        public string CurrentPassword { get; set; } = string.Empty;
+    }
+}

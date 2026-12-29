@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "MaceioTech.Application": {
+      "commandName": "Project"
+    },
+    "Perfil 1": {
+      "commandName": "Executable"
+    }
+  }
+}
