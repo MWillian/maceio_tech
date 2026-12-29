@@ -216,6 +216,12 @@ export const serviceRequestService = {
     });
   },
 
+  notifyCompleted(id: string) {
+    return apiRequest<void>(`/api/servicerequest/${id}/notify-completed`, {
+      method: 'PUT',
+    });
+  },
+
   downloadOsPdf(id: string) {
     return apiRequestBlob(`/api/servicerequest/${id}/download-os`, {
       method: 'GET',

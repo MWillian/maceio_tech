@@ -209,6 +209,18 @@ export function TechnicianServiceRequestManagePage() {
     }
   };
 
+  const handleNotifyCompleted = async () => {
+    if (!id) return;
+    setActionErrors([]);
+    setFeedback(null);
+    try {
+      await serviceRequestService.notifyCompleted(id);
+      setFeedback('Aviso de conclusão enviado por e-mail ao cliente.');
+    } catch (error) {
+      setActionErrors(extractErrorMessages(error));
+    }
+  };
+
   const handleDownloadOs = async () => {
     if (!id || !request) return;
     setActionErrors([]);
@@ -270,6 +282,11 @@ export function TechnicianServiceRequestManagePage() {
     request.status === ServiceRequestStatus.InProgress ||
     request.status === ServiceRequestStatus.Accepted;
   const canCancel = !isClosed;
+  const canNotifyCompleted =
+    hasDiagnosis &&
+    request.status !== ServiceRequestStatus.Created &&
+    request.status !== ServiceRequestStatus.Canceled &&
+    request.status !== ServiceRequestStatus.Rejected;
   const canDownloadReceipt =
     request.status === ServiceRequestStatus.Finished && request.isPaid;
 
@@ -331,6 +348,21 @@ export function TechnicianServiceRequestManagePage() {
           >
             <FileText className="h-4 w-4" />
             Baixar OS (PDF)
+          </button>
+
+          <button
+            type="button"
+            disabled={!canNotifyCompleted}
+            title={
+              canNotifyCompleted
+                ? 'Avisar cliente por e-mail que o serviço foi concluído'
+                : 'Adicione o diagnóstico técnico inicial para avisar o cliente'
+            }
+            onClick={handleNotifyCompleted}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-teal-300 bg-teal-50 px-3 py-2 text-xs font-medium text-teal-800 hover:bg-teal-100 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Mail className="h-4 w-4" />
+            Avisar conclusão
           </button>
 
           {canDownloadReceipt && (

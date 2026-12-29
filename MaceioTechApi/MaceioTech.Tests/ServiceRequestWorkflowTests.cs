@@ -264,6 +264,8 @@ public class ServiceRequestWorkflowTests
             () => service.GenerateServiceRequestPdfAsync(serviceRequest.Id, technicianId, isTechnician: true));
         await Assert.ThrowsAsync<UnprocessableEntityException>(
             () => service.SendOrderServiceProposalEmailAsync(serviceRequest.Id, technicianId, isTechnician: true));
+        await Assert.ThrowsAsync<UnprocessableEntityException>(
+            () => service.NotifyServiceCompletedAsync(serviceRequest.Id, technicianId));
 
         serviceRequest.SetTechnicalData("Diagnóstico inicial realizado.", 50);
 
@@ -278,6 +280,16 @@ public class ServiceRequestWorkflowTests
                 serviceRequest.Protocol,
                 It.IsAny<string>(),
                 pdfBytes,
+                It.IsAny<string>()),
+            Times.Once);
+
+        await service.NotifyServiceCompletedAsync(serviceRequest.Id, technicianId);
+        emailService.Verify(
+            email => email.SendOrderServiceCompletedAsync(
+                customer.Email,
+                customer.Name,
+                serviceRequest.Protocol,
+                serviceRequest.BrandModel,
                 It.IsAny<string>()),
             Times.Once);
     }
