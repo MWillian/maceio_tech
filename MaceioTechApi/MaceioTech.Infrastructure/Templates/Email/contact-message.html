@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f4f4f9; padding: 20px; margin: 0; }
+        .container { background-color: #ffffff; padding: 30px; border-radius: 8px; max-width: 600px; margin: 0 auto; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header { border-bottom: 2px solid #0f766e; padding-bottom: 12px; margin-bottom: 20px; }
+        .info-box { background-color: #f8f9fa; border-left: 4px solid #0f766e; padding: 15px; border-radius: 4px; margin: 16px 0; }
+        .label { font-size: 12px; color: #666; text-transform: uppercase; margin: 0 0 4px 0; }
+        .value { font-size: 15px; color: #222; margin: 0 0 12px 0; }
+        .footer { margin-top: 24px; font-size: 12px; color: #888; text-align: center; border-top: 1px solid #eee; padding-top: 12px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2 style="color: #0f766e; margin: 0;">Nova Mensagem de Contato</h2>
+        </div>
+
+        <div class="info-box">
+            <p class="label">Nome</p>
+            <p class="value"><strong>{{SenderName}}</strong></p>
+
+            <p class="label">E-mail</p>
+            <p class="value">{{SenderEmail}}</p>
+
+            <p class="label">Telefone</p>
+            <p class="value">{{SenderPhone}}</p>
+
+            <p class="label">Assunto / Equipamento</p>
+            <p class="value">{{Subject}}</p>
+
+            <p class="label">Mensagem</p>
+            <p class="value" style="margin-bottom: 0; white-space: pre-line;">{{Message}}</p>
+        </div>
+
+        <div class="footer">
+            <p>Mensagem recebida pelo portal público MaceioTech.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -12,11 +12,13 @@ namespace MaceioTech.Infrastructure.Communication
     {
         private readonly IResend _resend;
         private readonly string _fromEmail;
+        private readonly string _contactRecipientEmail;
         private readonly ITemplateRenderer _templateRenderer;
         public EmailService(IConfiguration configuration, ITemplateRenderer templateRenderer)
         {
             var apiKey = configuration["Resend:ApiKey"] ?? throw new ArgumentNullException("Resend:ApiKey não configurada.");
             _fromEmail = configuration["Resend:FromEmail"] ?? "onboarding@resend.dev";
+            _contactRecipientEmail = configuration["Support:Email"] ?? _fromEmail;
             _resend = ResendClient.Create(apiKey);
             _templateRenderer = templateRenderer;
         }
@@ -76,6 +78,26 @@ namespace MaceioTech.Infrastructure.Communication
             await SendRawEmailAsync(
                 toEmail,
                 $"Serviço Concluído (OS: #{protocol}) - MaceioTech",
+                htmlBody
+            );
+        }
+
+        public async Task SendContactMessageAsync(string senderName, string senderEmail, string? senderPhone, string subject, string message)
+        {
+            var replacements = new Dictionary<string, string>
+            {
+                { "SenderName", System.Net.WebUtility.HtmlEncode(senderName) },
+                { "SenderEmail", System.Net.WebUtility.HtmlEncode(senderEmail) },
+                { "SenderPhone", System.Net.WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(senderPhone) ? "Não informado" : senderPhone) },
+                { "Subject", System.Net.WebUtility.HtmlEncode(subject) },
+                { "Message", System.Net.WebUtility.HtmlEncode(message) }
+            };
+
+            string htmlBody = await _templateRenderer.RenderAsync("contact-message", replacements);
+
+            await SendRawEmailAsync(
+                _contactRecipientEmail,
+                $"[Contato Portal] {subject}",
                 htmlBody
             );
         }

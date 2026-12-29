@@ -9,5 +9,6 @@ namespace MaceioTech.Domain.Communication
         Task SendOrderServiceProposalAsync(string toEmail, string customerName, string protocol, string totalValue, byte[] pdfAttachment, string fileName);
         Task SendOrderServiceReceiptAsync(string toEmail, string customerName, string protocol, string totalValue, byte[] pdfAttachment, string fileName);
         Task SendOrderServiceCompletedAsync(string toEmail, string customerName, string protocol, string brandModel, string totalValue);
+        Task SendContactMessageAsync(string senderName, string senderEmail, string? senderPhone, string subject, string message);
     }
 }

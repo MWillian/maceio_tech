@@ -19,8 +19,7 @@ namespace MaceioTech.Api.Controllers.MaintanenceServices
         }
 
         [HttpGet]
-        [Authorize]
-        [ProducesResponseType(typeof(ResponseError), StatusCodes.Status401Unauthorized)]
+        [AllowAnonymous]
         [ProducesResponseType(typeof(PagedResult<ResponseGetMaintenanceService>), StatusCodes.Status200OK)]
         public async Task<IActionResult> GetMaintenanceServices([FromQuery] MaintenanceServiceFilters filters)
         {

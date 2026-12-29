@@ -16,6 +16,7 @@ namespace MaceioTech.Application
             services.AddScoped<IUserService, UserService>();
             services.AddScoped<IMaintenanceService, MaintenanceService>();
             services.AddScoped<IServiceRequestService, ServiceRequestService>();
+            services.AddScoped<IContactService, ContactService>();
         }
     }
 }
