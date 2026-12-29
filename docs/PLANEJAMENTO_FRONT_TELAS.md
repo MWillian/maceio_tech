@@ -1,7 +1,7 @@
 # Planejamento de Telas do Front-end — MaceioTech (`maceiotech.com.br`)
 
 **Stack definida**: TypeScript, React, React Router, React Forms, TailwindCSS.  
-**Base de referência**: Endpoints, políticas de autorização e enums implementados na API (`WillianSuporteApi`).
+**Base de referência**: Endpoints, políticas de autorização e enums implementados na API (`MaceioTechApi`).
 **Instruções para construção das telas**: design minimalista, fontes limpas, fundo claro com cores frias, evitar o uso de emojis, manter padrão profissional e de cunho de manutenção.
 ---
 
@@ -107,8 +107,8 @@
 > **Arquitetura do Portal Público (SSR na frente da SPA) e SEO Local**:
 > - **Camada SSR dedicada** (ex.: Next.js, Astro ou React Router v7 em modo framework) na frente da aplicação via reverse proxy (Nginx/Caddy/Traefik):
 >   - Rotas públicas (`/`, `/catalogo`, `/contato`, `/sitemap.xml`, `/robots.txt`) servidas em SSR com HTML pronto e dados reais do catálogo.
->   - Rotas da aplicação (`/login`, `/cadastro`, `/perfil`, `/solicitacoes/*`, `/tecnico/*`, `/admin/*`, `/servicos/*`) roteadas para a SPA atual (`WillianSuporteWeb`).
->   - Rotas `/api/*` encaminhadas para `WillianSuporteApi`.
+>   - Rotas da aplicação (`/login`, `/cadastro`, `/perfil`, `/solicitacoes/*`, `/tecnico/*`, `/admin/*`, `/servicos/*`) roteadas para a SPA atual (`MaceioTechWeb`).
+>   - Rotas `/api/*` encaminhadas para `MaceioTechApi`.
 > - **SEO Local**:
 >   - **JSON-LD (`Schema.org`)** com `@type: "ComputerRepair"` (ou `"LocalBusiness"`) no `<head>` contendo nome, área de atendimento (`Maceió-AL`), endereço (`PostalAddress`), telefone, horário de atendimento e URL.
 >   - **Meta tags por rota**: `<title>`, `<meta name="description">`, `rel="canonical"` e Open Graph (`og:title`, `og:description`, `og:type`).

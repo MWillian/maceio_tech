@@ -27,12 +27,12 @@ appsettings.Local.json
 # requisição
 
 *.http
-!WillianSuporteApi/WillianSuporte.Api/Auth.http
+!MaceioTechApi/MaceioTech.Api/Auth.http
 
 #Logs
 
 Logs/
 
-./WillianSuporteApi/WillianSuporte.Api/API_REFERENCE.md
+./MaceioTechApi/MaceioTech.Api/API_REFERENCE.md
 
 ROTEIRO.md
