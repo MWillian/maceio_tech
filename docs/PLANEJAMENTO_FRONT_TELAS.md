@@ -1,4 +1,4 @@
-# Planejamento de Telas do Front-end — WillianSuporte
+# Planejamento de Telas do Front-end — MaceioTech (`maceiotech.com.br`)
 
 **Stack definida**: TypeScript, React, React Router, React Forms, TailwindCSS.  
 **Base de referência**: Endpoints, políticas de autorização e enums implementados na API (`WillianSuporteApi`).
@@ -85,3 +85,35 @@
 | **Página Não Autorizado (`403`)** | `/acesso-negado` | Exibida quando o usuário tenta acessar rota de outro perfil. |
 | **Página Não Encontrada (`404`)** | `*` | Fallback para rotas inexistentes. |
 | **Cliente HTTP + Auth Interceptor** | Camada `services/api` | Envia `Authorization: Bearer <token>`, `withCredentials: true` (para cookies `refreshToken`), intercepta `401` tentando `POST /api/auth/refresh` uma vez e trata `ResponseError.errorsMessages` globalmente. |
+
+---
+
+## 7. Módulo Público e Institucional (Visitantes)
+
+> **Diretriz visual**: manter o mesmo padrão minimalista, fontes limpas, fundo claro com cores frias, sem emojis, linguagem profissional e focada em manutenção técnica.
+
+| Tela / Componente | Rota sugerida | Acesso | Endpoints da API | Objetivo e Principais Elementos |
+| --- | --- | --- | --- | --- |
+| **Layout Público (`PublicLayout`)** | Wrapper público | Público | — | Barra superior minimalista com marca (`MaceioTech`), links de navegação (`Início`, `Serviços`, `Como Funciona`, `Contato`) e botões **Entrar** (`/login`) e **Criar Conta** (`/cadastro`). |
+| **Home Pública / Landing Page** | `/` *(visitante)* ou `/inicio` | Público | `GET /api/maintenanceservices` *(opcional/público para prévia de serviços ativos)* | Página expositiva separada em seções: **Hero** (proposta de valor e CTAs para cadastro/login), **Sobre e Diferenciais** (transparência, diagnóstico técnico e acompanhamento por protocolo), **Como Funciona** (abertura -> diagnóstico/orçamento -> aprovação -> execução/recibo), **Categorias e Serviços Ofertados** (`Manutenção Preventiva`, `Corretiva`, `Troca de Peças`, `Montagem`, `Diagnóstico`), **Equipamentos Atendidos** (`Desktop`, `Notebook`, `Impressora`, `Servidor`, `Outros` + opção de coleta) e **Rodapé** institucional. |
+| **Vitrine Pública de Serviços** | `/catalogo` | Público | `GET /api/maintenanceservices` *(requer `[AllowAnonymous]` ou endpoint público dedicado na API)* | Catálogo expositivo para visitantes com busca por nome, filtro por categoria e exibição de descrição e preço de referência, com CTA **Solicitar Serviço** direcionando para `/cadastro` ou `/login`. |
+| **Contato** | `/contato` | Público | `POST /api/contact` *(novo endpoint público com rate limit e envio via `EmailService`)* | Formulário de contato (Nome, E-mail, Telefone opcional, Assunto/Equipamento, Mensagem) com validação e feedback de envio, além de bloco expositivo com endereço comercial, horário de atendimento, telefone e e-mail de suporte. |
+
+> **Dados Institucionais e do Responsável Técnico** *(exibir nas seções Sobre, Rodapé, Contato e JSON-LD)*:
+> - **Responsável pelos serviços**: Matheus Willian do Nascimento Oliveira
+> - **Formação**: Técnico em Manutenção e Suporte em Informática — SENAC/AL 2025; Bacharelando em Sistemas de Informação pelo IFAL
+> - **Localidade / Área de atuação**: Atendimentos em Maceió-AL
+>
+> **Arquitetura do Portal Público (SSR na frente da SPA) e SEO Local**:
+> - **Camada SSR dedicada** (ex.: Next.js, Astro ou React Router v7 em modo framework) na frente da aplicação via reverse proxy (Nginx/Caddy/Traefik):
+>   - Rotas públicas (`/`, `/catalogo`, `/contato`, `/sitemap.xml`, `/robots.txt`) servidas em SSR com HTML pronto e dados reais do catálogo.
+>   - Rotas da aplicação (`/login`, `/cadastro`, `/perfil`, `/solicitacoes/*`, `/tecnico/*`, `/admin/*`, `/servicos/*`) roteadas para a SPA atual (`WillianSuporteWeb`).
+>   - Rotas `/api/*` encaminhadas para `WillianSuporteApi`.
+> - **SEO Local**:
+>   - **JSON-LD (`Schema.org`)** com `@type: "ComputerRepair"` (ou `"LocalBusiness"`) no `<head>` contendo nome, área de atendimento (`Maceió-AL`), endereço (`PostalAddress`), telefone, horário de atendimento e URL.
+>   - **Meta tags por rota**: `<title>`, `<meta name="description">`, `rel="canonical"` e Open Graph (`og:title`, `og:description`, `og:type`).
+>   - **`robots.txt`** (liberando `/`, `/catalogo`, `/contato` e bloqueando rotas autenticadas) e **`sitemap.xml`** listando as páginas públicas.
+>   - Cadastro consistente no **Google Perfil da Empresa** para exibição de endereço e mapa nas buscas.
+>
+> **Observações de integração com a API**:
+> - Atualmente `GET /api/maintenanceservices` exige `[Authorize]` e não há endpoint `POST /api/contact`. Para o portal público, será necessário liberar leitura anônima de serviços ativos (ou criar `GET /api/maintenanceservices/public`) e criar `POST /api/contact` com rate limiting.
