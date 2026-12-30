@@ -220,7 +220,11 @@ export function ContactPage() {
 
           <div className="border-t border-slate-100 pt-4 text-xs text-slate-500">
             <p className="font-medium text-slate-700">{COMPANY_INFO.responsibleName}</p>
-            <p className="mt-1 leading-relaxed">{COMPANY_INFO.responsibleEducation}</p>
+            <ul className="mt-1 space-y-0.5 leading-relaxed">
+              {COMPANY_INFO.responsibleEducation.map((edu) => (
+                <li key={edu}>{edu}</li>
+              ))}
+            </ul>
           </div>
         </aside>
       </div>
