@@ -1,67 +1,28 @@
-import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { maintenanceService } from '../../../services/maintenanceService';
-import { MaintenanceServiceCategory } from '../../../types/enums';
+import { describe, expect, it } from 'vitest';
 import { PublicCatalogPage } from '../PublicCatalogPage';
 
-vi.mock('../../../services/maintenanceService', () => ({
-  maintenanceService: {
-    getAll: vi.fn(),
-  },
-}));
-
 describe('PublicCatalogPage', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it('renders public services and filters by name and category', async () => {
-    const user = userEvent.setup();
-    vi.mocked(maintenanceService.getAll).mockResolvedValue({
-      items: [
-        {
-          id: 1,
-          name: 'Limpeza Preventiva Completa',
-          description: 'Higienização interna e troca de pasta térmica.',
-          price: 150,
-          isActive: true,
-          category: MaintenanceServiceCategory.ManutencaoPreventiva,
-        },
-      ],
-      totalCount: 1,
-      currentPage: 1,
-      pageSize: 50,
-    });
-
+  it('renders descriptive services for desktops and notebooks with image placeholders', () => {
     render(
       <MemoryRouter>
         <PublicCatalogPage />
       </MemoryRouter>,
     );
 
-    expect(await screen.findByText('Limpeza Preventiva Completa')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /solicitar serviço/i })).toHaveAttribute(
+    expect(
+      screen.getByRole('heading', { name: /serviços para desktops e notebooks/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Manutenção Preventiva' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Manutenção Corretiva' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Troca de Peças e Upgrades' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Montagem de Desktops' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Diagnóstico Técnico' })).toBeInTheDocument();
+    expect(screen.getAllByText(/espaço para imagem:/i)).toHaveLength(5);
+    expect(screen.getAllByRole('link', { name: /solicitar atendimento/i })[0]).toHaveAttribute(
       'href',
       '/cadastro',
     );
-
-    await user.type(screen.getByLabelText(/buscar por nome/i), 'Limpeza');
-    await user.selectOptions(
-      screen.getByLabelText(/categoria/i),
-      String(MaintenanceServiceCategory.ManutencaoPreventiva),
-    );
-    await user.click(screen.getByRole('button', { name: /filtrar/i }));
-
-    await waitFor(() => {
-      expect(maintenanceService.getAll).toHaveBeenLastCalledWith({
-        page: 1,
-        pageSize: 50,
-        isActive: true,
-        name: 'Limpeza',
-        category: MaintenanceServiceCategory.ManutencaoPreventiva,
-      });
-    });
   });
 });

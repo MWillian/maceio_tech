@@ -1,27 +1,10 @@
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { maintenanceService } from '../../../services/maintenanceService';
+import { describe, expect, it } from 'vitest';
 import { PublicHomePage } from '../PublicHomePage';
 
-vi.mock('../../../services/maintenanceService', () => ({
-  maintenanceService: {
-    getAll: vi.fn(),
-  },
-}));
-
 describe('PublicHomePage', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    vi.mocked(maintenanceService.getAll).mockResolvedValue({
-      items: [],
-      totalCount: 0,
-      currentPage: 1,
-      pageSize: 4,
-    });
-  });
-
-  it('renders landing sections and institutional details', () => {
+  it('renders landing sections, experiences, education, and desktop/notebook focus', () => {
     render(
       <MemoryRouter>
         <PublicHomePage />
@@ -29,8 +12,13 @@ describe('PublicHomePage', () => {
     );
 
     expect(screen.getByText(/atendimentos em maceió-al/i)).toBeInTheDocument();
+    expect(screen.getByText(/Matheus Willian do Nascimento Oliveira/i)).toBeInTheDocument();
+    expect(screen.getByText(/Operador Helpdesk/i)).toBeInTheDocument();
+    expect(screen.getByText(/Instituto da Visão/i)).toBeInTheDocument();
+    expect(screen.getByText(/Secretaria de Segurança Pública do Estado de Alagoas/i)).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /como funciona/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /equipamentos atendidos/i })).toBeInTheDocument();
-    expect(screen.getByText(/Matheus Willian do Nascimento Oliveira/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Desktops' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Notebooks' })).toBeInTheDocument();
   });
 });

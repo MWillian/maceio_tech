@@ -65,11 +65,13 @@ export function PublicLayout() {
           </div>
 
           <div>
-            <p className="font-semibold text-slate-900">Responsável Técnico</p>
-            <p className="mt-1 text-xs text-slate-700">{COMPANY_INFO.responsibleName}</p>
-            <p className="mt-1 text-xs leading-relaxed text-slate-500">
-              {COMPANY_INFO.responsibleEducation}
-            </p>
+            <p className="font-semibold text-slate-900">Formação e Responsável Técnico</p>
+            <p className="mt-1 text-xs font-medium text-slate-700">{COMPANY_INFO.responsibleName}</p>
+            <ul className="mt-1 space-y-0.5 text-xs leading-relaxed text-slate-500">
+              {COMPANY_INFO.responsibleEducation.map((edu) => (
+                <li key={edu}>{edu}</li>
+              ))}
+            </ul>
           </div>
 
           <div>
